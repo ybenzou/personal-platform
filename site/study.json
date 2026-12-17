@@ -4,7 +4,7 @@
   "prompt":"Design a butterfly.\n\nSave it as a standalone index.html that opens in a browser. Keep all resources local and retain the editable source. It should work on desktop and mobile. Briefly list the files when finished.",
   "extra":"Please use inputs/math-design/SKILL.md.",
   "question":"Did the geometry come before the drawing?",
-  "finding":"Both drawings use curves to shape and clip the wings. MathDesign also left an early SVG sketch and used the tangent of a curve to orient an antenna tip. The files show how those parts work, but they do not establish that a complete geometric plan came before rendering.",
+  "finding":"Both drawings use curves to shape and clip the wings. MathDesign also left an early SVG sketch and used the tangent of a curve to orient an antenna tip. Neither session saved a separate coordinate plot. The files cannot establish that the full design was worked out mathematically before rendering.",
   "method":"The same model drew one butterfly in each of two fresh sessions. Both received the same prompt, tools and time limit. Only the MathDesign session received the skill and its invocation.",
   "scope":"One pair, with no selection or retouching. These results apply to these two drawings.",
   "measurementMethod":"After both works were saved, I replayed their code and recorded which paths the browser actually filled, clipped and stroked. These measurements show how the final drawings work.",

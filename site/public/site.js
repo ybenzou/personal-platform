@@ -30,12 +30,12 @@ let epoch=0,query='',filter='',page=1
 function chrome(route){
 
   const nav=(key,title,selected)=>`<a href="#${key}" ${selected?'aria-current="page"':''}>${title}</a>`
-  $('header').innerHTML=`<div class="wrap bar">${brand}<nav>${nav('home','Projects',['home','project'].includes(route))+nav('experiments','Studies',route.startsWith('experiment'))+nav('about','About',route==='about')}${ext('https://github.com/ybenzou',icon('git',20)+'<span>GitHub</span>','profile')}</nav></div>`
+  $('header').innerHTML=`<div class="wrap bar">${brand}<nav>${nav('home','Projects',['home','project'].includes(route))+nav('about','About',route==='about')}${ext('https://github.com/ybenzou',icon('git',20)+'<span>GitHub</span>','profile')}</nav></div>`
   $('footer').innerHTML=`<div class="wrap bar"><span>© ybenzou</span><a href="#about">How I built this site ${icon('out',14)}</a></div>`
 }
 const cover=`<div class="plate">
 <canvas aria-label="Butterfly drawn for the MathDesign cover" role="img"></canvas>
-<div class="modes" role="group" aria-label="Cover view">${['wire','split','color'].map((m,i)=>`<button aria-pressed="${i===1}" title="${['Outline','Split view','Color'][i]}" aria-label="${['Outline','Split view','Color'][i]}" data-mode="${m}">${icon(m,17)}</button>`).join('')}</div></div>`
+</div>`
 function card(p){
   return `<article class="panel feature ${p.id==='math-design'?'math':''}">
   ${p.id==='math-design'?cover:''}
@@ -66,9 +66,9 @@ function home(catalog,archive){
   main.innerHTML=`<section class="directory"><div><h1>Projects</h1><p class="sub">A collection of my work and how I made it.</p></div>
   <div class="filters"><label class="field">${icon('search',20)}<input type="search" placeholder="Search projects…" aria-label="Search projects" id="search"><kbd>/</kbd></label><label class="field"><select aria-label="Category"><option value="">All categories</option>${[...new Set(catalog.map(p=>p.category))].map(c=>`<option>${esc(c)}</option>`).join('')}</select>${icon('down',16)}</label></div></section>
   <section id="projects" class="stack" aria-live="polite"></section>
-  ${experiments.length?`<section id="latest"><div class="between"><h2>Latest work</h2><a href="#experiments">All studies ${icon('arrow',17)}</a></div><div id="records" class="stack"></div></section>`:''}`
+  ${experiments.length>1?`<section id="latest"><div class="between"><h2>Latest work</h2><a href="#experiments">All studies ${icon('arrow',17)}</a></div><div id="records" class="stack"></div></section>`:''}`
   const search=$('#search'),select=$('select'),projects=$('#projects')
-  search.value=query;select.value=filter
+  $('.filters').hidden=catalog.length<2;search.value=query;select.value=filter
   const show=()=>{
     const q=query.trim().toLowerCase()
     const rows=catalog.filter(p=>(!filter||p.category===filter)&&[p.name,p.category,p.summary,p.id,p.version,...p.experiments].join(' ').toLowerCase().includes(q))
@@ -82,11 +82,7 @@ function home(catalog,archive){
     if($('#reset'))$('#reset').onclick=()=>{search.value=select.value='';update()}
     const canvas=$('.plate canvas')
     if(canvas){
-      drawCover(canvas)
-      document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
-        document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x===b))
-        drawCover(canvas,b.dataset.mode)
-      })
+      PortfolioMotion.cover(canvas)
     }
     if($('#latest'))$('#latest').hidden=!!(filter||q)
   }
@@ -94,30 +90,11 @@ function home(catalog,archive){
   search.oninput=select.onchange=update
   search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('#projects h2 a')?.click()}
   show()
-  if(experiments.length)listExperiments($('#records'),experiments.slice(0,3))
+  if(experiments.length>1)listExperiments($('#records'),experiments.slice(0,3))
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&$('#search')&&document.activeElement!==$('#search')){e.preventDefault();$('#search').focus()}
 })
-function frame(label,id){
-  return `<div class="viewer" data-testid="${id}"><iframe sandbox="allow-scripts" title="${esc(label)}"></iframe><button class="expand" aria-label="Expand ${esc(label)}" title="Expand">${icon('expand')}</button><div class="loading">Loading…</div></div>`
-}
-function enlarge(box){
-  const b=box.querySelector('.expand'),active=box.classList.toggle('large')
-  b.innerHTML=icon(active?'close':'expand');b.setAttribute('aria-label',active?'Close':'Expand ');b.title=b.ariaLabel
-  document.body.classList.toggle('locked',active)
-  b.focus({preventScroll:true})
-}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.large'))enlarge($('.large'))})
-async function mount(box,run,ready=()=>{}){
-  const load=box.querySelector('.loading')
-  box.querySelector('.expand').onclick=()=>enlarge(box)
-  load.hidden=false;load.textContent='Loading…'
-  try{
-    await Lab.render(box.querySelector('iframe'),run)
-    if(box.isConnected){load.hidden=true;ready()}
-  }catch{failure(load,()=>mount(box,run,ready))}
-}
 function audit(steps){
   return steps?.length?`<ol class="audit">${steps.map(([status,note],i)=>`<li><strong>0${i} ${['Brief','Concept','Geometry','Review','Delivery'][i]||''}</strong><span class="tag ${status==='Verified'?'':'partial'}">${esc(({Verified:'Verified',Partial:'Partial',Missing:'Unverified'})[status]||status)}</span><span>${esc(note)}</span></li>`).join('')}</ol>`:''
 }
@@ -135,151 +112,60 @@ function heading(p){
   return `${back('#home','Projects')}<section class="projecthead"><div><div class="row">${pill(p)}</div><h1>${esc(p.name)}${version(p)}</h1><p class="sub">${esc(p.summary)}</p>${p.id==='math-design'?`<details class="usage"><summary>Using MathDesign</summary><p>Ask your AI tool to use MathDesign and describe the work you want to create.</p></details>`:''}</div><div class="install">${git(p)}
   ${p.id==='math-design'?`<div><small>Install</small><button id="install" title="Copy install command"><code>npx skills add ybenzou/math-design</code> ${icon('copy',16)}</button><small id="copied" role="status"></small></div>`:''}</div></section>`
 }
-function copyInstall(){
-  const b=$('#install')
-  if(b)b.onclick=async()=>{
-    try{await navigator.clipboard.writeText(b.textContent.trim());$('#copied').textContent='Copied'}
-    catch{getSelection().selectAllChildren(b.firstChild);$('#copied').textContent='Select and copy'}
-  }
-}
-function evidence(r){
-  return `<article class="paper panel">${r.id==='MD-001'?'<span class="tag partial">Partial</span>':''}<h2>${esc(r.question)}</h2><p>${esc(r.finding)}</p>
-    <h3>Method</h3><p>${esc(r.method)} ${esc(r.scope)}</p><p>${esc(r.measurementMethod)}</p>
-    ${r.id==='MD-001'?'<h3>Limits</h3><p>A curve in the finished code tells us how a shape was rendered. Only earlier records can establish when that curve became part of the design.</p>':''}</article>`
-}
-function sources(r){
-  return `<article class="paper panel"><h2>Reproduction</h2><p>${esc(r.method)} ${esc(r.scope)}</p>
-  <p>Model <code>${esc(r.model)}</code> · Reasoning effort ${esc(r.effort)} · Time limit per run ${r.minutes} min<br>Skill <code>${esc(r.skill)}</code> · Commit <code>${esc(r.commit)}</code></p>
-  <h3>Shared prompt · English translation</h3><pre>${esc(r.prompt)}</pre><h3>Additional instruction · English translation</h3><pre>${esc(r.extra)}</pre>
-  <h3>Replay the study</h3><p>Download the archive and follow its README to run the offline checks. Both runs started from the same Chinese prompt. The archive preserves the exact wording.</p>
-  ${links([[r.protocol,'Protocol'],[r.archive,'Download archive'],['inputs/math-design/SKILL.md','Skill source']])}
-  ${r.order.map(k=>{const a=r.runs[k];return `<h3>${esc(a.label)}</h3><p>${esc(a.title)} · ${a.seconds} s · ${a.calls} tool calls · ${a.tokens} tokens</p>
-  ${links([[a.source,'Original HTML'],[a.draft,'Draft'],[a.events,'Run log'],[a.report,'Geometry report'],[a.process,'Source archive']])}
-  <p class="muted mono">SHA-256 ${esc(a.sha256)}</p>`}).join('')}
-  <p class="muted">The source files and logs retain their original language.</p></article>`
-}
-function plot(g,tangent=false){
-  const {width:w,height:h,origin:[x,y],ySign:s,paths,cubic}=g
-  const pt=([a,b])=>[x+a,y+b*s]
-  const dots=(arr)=>arr.map((p,i)=>{
-    const [X,Y]=pt(p)
-    return `<circle cx="${X}" cy="${Y}" r="8" fill="white" stroke="#005f57" stroke-width="4"/><text x="${X+(tangent?13:i===1||i===2?-42:20)}" y="${Y+(tangent?25:i===0?9:i===3?-19:-11)}" font-size="${tangent?20:28}" stroke="#f5faf8" stroke-width="5" paint-order="stroke" fill="#034d48">P${i}</text>`
-  }).join('')
-  const numberPairs=g.antenna.match(/-?\d+(?:\.\d+)?/g).map(Number)
-  const nodes=Array.from({length:numberPairs.length/2},(_,i)=>numberPairs.slice(i*2,i*2+2))
-  const [a,b]=nodes.slice(-2), dx=b[0]-a[0],dy=b[1]-a[1],n=nodes.length-1
-  const line=pt([b[0]+dx*1.3,b[1]+dy*1.3])
-  const points=tangent?nodes:cubic
-  const view=tangent?[x-69,29,410,408]:[-24,-24,w+48,h+48]
-  return `<svg class="graph" viewBox="${view.join(' ')}" role="img" aria-label="${tangent?'Tangent at the right antenna tip':'Wing outlines and first cubic segment'}">
-  <defs><pattern id="grid${tangent}" width="50" height="50" x="${x}" y="${y}" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#cddfdb" fill="none" stroke-width="1.5"/></pattern></defs>
-  <rect width="${w}" height="${h}" fill="url(#grid${tangent})"/>
-  <g id="${tangent?'antennaAxes':'axes'}" fill="#385852" font-size="24"><path d="M0 ${y}H${w} M${x} 0V${h}" stroke="#749d94" stroke-width="2"/>
-  <text x="${x-24}" y="${y+30}">0</text><text x="${w-38}" y="${y-10}">+x</text><text x="${x-40}" y="${tangent?60:s===1?h-10:21}">${s===1&&tangent?'−':'+'}y</text>
-  ${[100,200,300].map(v=>`<text x="${x+v}" y="${y+28}" font-size="${tangent?17:24}">${v}</text><text x="${x-55}" y="${y-v}" font-size="${tangent?17:24}">${-v*s}</text>`).join('')}</g>
-  ${tangent?`<path d="${g.antenna}" transform="translate(${x} ${y}) scale(1 ${s})" fill="none" stroke="#007869" stroke-width="5"/>
-  <path d="M${pt(a)} L${line}" stroke="#d67d33" stroke-width="4"/>`:paths.map(({d},i)=>`<g id="wing${i}">${[1,-1].map(f=>`<path d="${d}" transform="translate(${x} ${y}) scale(${f} ${s})" stroke="${i?'#5470af':'#008a78'}" stroke-width="3" fill="${i?'#5470af19':'#008a7812'}"/>`).join('')}</g>`).join('')}
-  <g id="${tangent?'antennaNodes':'nodes'}"><polyline points="${points.map(pt).join(' ')}" fill="none" stroke="#287b71" stroke-width="2" stroke-dasharray="8 6"/>${dots(points)}</g>
-  ${tangent?'':`<path d="M${pt(cubic[0])} C${cubic.slice(1).map(pt).join(' ')}" stroke="#de792b" fill="none" stroke-width="6"/><circle id="cursor" r="11" fill="#e47523" stroke="white" stroke-width="4"/>`}
-  </svg>
-  ${tangent?`<code>B′(1) = ${n}(P${n} − P${n-1}) = (${dx*n}, ${dy*n})<br>θ = atan2(${dy}, ${dx}) ≈ ${(Math.atan2(dy,dx)*180/Math.PI).toFixed(2)}°</code>`:''}`
-}
-function build(run){
-  const g=run.geometry
-  return `<article class="paper panel">
-  <h2>01 Draft</h2><p>First saved file ${g.timeline[0].file} · ${g.draftSeconds} s / First HTML · ${g.firstHTML} s</p>
-  ${frame('First draft','draft')}<p>${esc(g.continuity)}</p>
-  <h2>02 Geometric plan</h2><span class="tag partial">Extracted from the finished source</span>
-  <p>These paths drive the finished drawing. The records do not establish that a complete geometric plan preceded the rendering.</p>
-  <div class="grid"><div>${plot(g)}</div><div class="control">
-  <h3>Coordinate system</h3><p>Canvas ${g.width} × ${g.height} with origin at (${g.origin.join(', ')}). The x-axis points right and the y-axis points ${g.ySign===1?'down':'up'}. The other wing reflects across the y-axis.</p>
-  <div class="checks">${['Axes','Forewing','Hindwing','Control points'].map((k,i)=>`<label><input type="checkbox" checked data-layer="${['axes','wing0','wing1','nodes'][i]}">${k}</label>`).join('')}</div>
-  <h3>Forewing · cubic Bézier</h3>
-  <div class="nodes mono">${g.cubic.map((p,i)=>`<span>P${i} (${p.join(', ')})</span>`).join('')}</div>
-  <input type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Curve parameter t" id="trace">
-  <output class="mono" for="trace"></output></div></div>
-  ${g.paths.map(p=>`<details><summary>${p.name} · ${p.key} · line ${p.line}</summary><p>Fills: ${p.counts.fill} · clips: ${p.counts.clip} · strokes: ${p.counts.stroke}. The path ${p.sameAsDraft?'matches the draft':'differs from the draft'}.</p><pre>${p.d}</pre></details>`).join('')}
-  <h2>03 Construction</h2>
-  <div class="grid"><div>${plot(g,true)}</div><div><h3>Antenna direction</h3><p>${esc(g.logic)}</p><pre>${esc(g.antenna)}</pre><p class="muted">The orange tangent is reconstructed from the final control point and endpoint.</p></div></div>
-  <h2>04 Rendering</h2><p>Artwork · ${esc(run.title)}</p>${frame('Finished drawing','final')}
-  <h2>Process notes</h2>${audit(run.steps)}
-  ${links([[run.draft,'First draft'],[run.source,'Original HTML'],[run.events,'Run log'],[run.process,'Source archive']])}</article>`
-}
-function bindGraph(g){
-  const range=$('#trace')
-  const update=()=>{
-    const t=+range.value,[x,y]=Lab.point(g.cubic,t)
-    $('#cursor').setAttribute('cx',g.origin[0]+x);$('#cursor').setAttribute('cy',g.origin[1]+y*g.ySign)
-    $('output').textContent='t = '+t.toFixed(2)+' ('+x.toFixed(2)+', '+y.toFixed(2)+')'
-  }
-  range.oninput=update;update()
-  document.querySelectorAll('[data-layer]').forEach(cb=>cb.onchange=()=>$('#'+cb.dataset.layer).style.display=cb.checked?'':'none')
-}
 function experience(p,r,standalone){
-  main.innerHTML=(standalone?back(project(p),p.name)+`<h1>Study · ${esc(r.title)}</h1><p class="sub">${esc(r.question)}</p>`:heading(p))+
-  `<section class="study"><div class="between"><h2><span class="code">${esc(r.id)}</span> ${standalone?esc(p.name):esc(r.title)}</h2></div>
-  <div class="tabs" role="group" aria-label="Sections">${['Artwork','Process','Findings','Source'].map((v,i)=>`<button data-tab="${i}">${v}</button>`).join('')}</div>
-  <section id="content"></section></section>`
-  copyInstall()
-  const states=['show','process','finding','reproduce'], [, , view,condition,start]=location.hash.split('/')
-  const sections=['draft','geometry','structure','final','audit']
-  const butterfly=r.id==='MD-001'
-  let group=condition==='control'?'control':'experimental',tab=Math.max(0,states.indexOf(view))
-  function remember(stage=''){
-    const base=standalone?exp(r.id):project(p)
-    const next=base+'/'+states[tab]+'/'+group+(stage?'/'+stage:'')
-    if(location.hash!==next)history.pushState(null,'',next)
-  }
-  const content=$('#content')
+  const [, , view,condition]=location.hash.split('/')
+  const base=standalone?exp(r.id):project(p)
+  const root=condition==='control'?'control':'experimental'
+  main.innerHTML=`<article class="portfolio">
+    <div class="piece-head"><h1>${esc(p.name)} <span> / ${esc(r.title)}</span></h1>
+    <button class="compare" type="button" role="switch" aria-label="MathDesign" aria-checked="true"><span></span><b></b></button></div>
+    <div id="piece"></div>
+    <section class="notes"><h2>${esc(r.question)}</h2>
+    <p>${esc(r.finding)}</p>
+    <details id="record"><summary>Process &amp; source</summary>
+      <p>${esc(r.method)} ${esc(r.scope)}</p>
+      <p>Each image is a browser preview saved during the session. The timing and transitions are for presentation. The list below follows the original save order.</p>
+      <p>MathDesign 1.0 describes five steps. Each artist received one task in a fresh session. The runner did not require a separate submission for each step. The five saved versions in the MathDesign run do not correspond to the five instructions.</p>
+      <div class="editions"></div>
+      <p>The source files preserve the original Chinese prompt and session logs. The separate analysis in the archive was made after both sessions ended.</p>
+      <p class="credits">${esc(r.model)} · ${esc(r.skill)} · ${esc(r.effort)} reasoning</p>
+      <div class="sources">${ext(r.archive,'Download study','more')}${ext(r.protocol,'Protocol','more')}${ext(p.github,'GitHub','more')}</div>
+      ${p.id==='math-design'?'<p>Install &nbsp; <code>npx skills add ybenzou/math-design</code></p>':''}
+    </details></section>
+  </article>`
+  const button=$('.compare')
+  let group=root
   function render(){
-    document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tab===tab))
-    if(tab>=2){content.innerHTML=tab===2?evidence(r):sources(r);return}
     const run=r.runs[group]
-    content.innerHTML=`<div class="between options ${tab===1?'sticky':''}"><div class="row groups">${['experimental','control'].map((k,i)=>`<button data-group="${k}" aria-pressed="${k===group}">${i?'Without Skill':'MathDesign'}</button>`).join('')}</div> ${tab===1&&butterfly?`<select id="stage" aria-label="Go to step"><option value="">Go to step</option>${['01 Draft','02 Geometric plan','03 Construction','04 Rendering','Process notes'].map((name,i)=>`<option value="${sections[i]}">${name}</option>`).join('')}</select>`:`<span>${esc(run.label)}</span>`}</div>`+
-    (tab===1?(butterfly?build(run):`<article class="paper panel">${run.draft?frame('First draft','draft'):''}${audit(run.steps)}${links([[run.events,'Run log'],[run.process,'Source archive']])}</article>`):`<article class="panel art film">${frame(run.title,'artwork')}<div class="between"><h3>${esc(run.title)}</h3>${ext(run.source,'Open original','more')}</div></article><p class="sub">A replay of the original drawing code. The coordinate guides and timing were added for this presentation.</p><div class="paper panel"><h3>${esc(r.question)}</h3><p>${esc(r.finding)}</p><button class="btn" id="review">Explore the process ${icon("arrow")}</button></div>`)
-    document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{
-      if(group===b.dataset.group)return
-      const stage=lastStage()
-      const t=$('#trace')?.value,hiddenLayers=[...document.querySelectorAll('[data-layer]:not(:checked)')].map(b=>b.dataset.layer)
-      const offset=stage?$('#step-'+stage).getBoundingClientRect().top:null
-      group=b.dataset.group;remember(stage);render()
-      if(t!==undefined&&$('#trace')){
-        $('#trace').value=t;$('#trace').dispatchEvent(new Event('input'))
-        for(const key of hiddenLayers)$('[data-layer="'+key+'"]').click()
-      }
-      if(stage)scrollBy(0,$('#step-'+stage).getBoundingClientRect().top-offset)
-      $('[data-group="'+group+'"]').focus({preventScroll:true})
-    })
-
-    if(tab===1){
-      if(butterfly){
-        bindGraph(run.geometry)
-        document.querySelectorAll('#content .paper h2').forEach((h,i)=>h.id='step-'+sections[i])
-        $('#stage').onchange=e=>{
-          const value=e.target.value
-          if(value){remember(value);$('#step-'+value).scrollIntoView();e.target.value=''}
-        }
-      }
-      if(run.draft)mount($('[data-testid="draft"]'),{source:run.draft})
-      if(butterfly)mount($('[data-testid="final"]'),run)
-     }else {
-      mount($('.art .viewer'),{...run,film:butterfly})
-      $('#review').onclick=()=>{const b=$('[data-tab="1"]');b.click();b.focus();$('.study').scrollIntoView()}
-    }
+    button.setAttribute('aria-checked',String(group==='experimental'))
+    button.querySelector('b').textContent=group==='experimental'?'With MathDesign':'Without Skill'
+    button.title=group==='experimental'?'Show the version without MathDesign':'Show the MathDesign version'
+    $('#piece').innerHTML=`<figure class="exhibit">
+       <div class="sequence" role="img" aria-label="${esc(run.title)}, saved versions in chronological order"></div>
+       <figcaption><strong>${esc(run.title)}</strong><span></span>${ext(run.source,'Original','more')}</figcaption>
+    </figure>`
+    PortfolioMotion.show($('.exhibit'),run)
+    $('.editions').innerHTML=`<h3>${esc(run.label)}</h3>
+      <p>${esc(run.geometry.continuity)}</p>
+      <ol>${run.history.map(item=>`<li><time>${(item.ms/1000).toFixed(1)} s</time> ${esc(item.file)} ${ext(item.image,'Preview','more')}</li>`).join('')}</ol>
+      <p>${esc(run.geometry.logic)}</p>
+      <div class="sources">${ext(run.events,'Session log','more')}${ext(run.process,'Source files','more')}</div>`
   }
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;remember();render()})
+  button.onclick=()=>{
+    group=group==='control'?'experimental':'control'
+    history.replaceState(null,'',base+'/show/'+group)
+    render()
+  }
   render()
-  if(view)$('.study').scrollIntoView({block:'start'})
-  if(sections.includes(start))$('#step-'+start)?.scrollIntoView()
-  function lastStage(){
-    if(!$('#stage')||$('.sticky').getBoundingClientRect().top>2)return ''
-    return sections.filter(k=>$('#step-'+k).getBoundingClientRect().top<=115).pop()||''
+  if(['finding','process','reproduce'].includes(view)){
+    $('#record').open=true;$('.notes').scrollIntoView()
   }
   if(!standalone&&p.experiments.length>1){
     main.insertAdjacentHTML('beforeend','<h2>More studies</h2><section id="others" class="stack"></section>')
     listExperiments($('#others'),p.experiments.slice(1).map(id=>[p,id]))
   }
 }
+
 async function route(){
   const ticket=++epoch,[key,raw]=location.hash.slice(1).split('/'),section=key||'home'
   document.body.classList.remove('locked')
@@ -298,7 +184,7 @@ async function route(){
       else{
         const standalone=section==='experiment',p=catalog.find(p=>standalone?p.experiments.includes(id):p.id===id)
         if(!p){main.innerHTML='<h1>Page not found</h1>'+back('#home','Back to projects');return}
-        if(!p.experiments.length){main.innerHTML=heading(p);copyInstall()}
+        if(!p.experiments.length){main.innerHTML=heading(p)}
         else{
           const r=await Lab.load(standalone?id:p.experiments[0])
           if(ticket===epoch)experience(p,r,standalone)

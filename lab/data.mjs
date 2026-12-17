@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {read,json,write,scan} from './archive.mjs';
 import {catalog} from './catalog.mjs';
+import {history} from './history.mjs';
 import {hash} from './session.mjs';
 import assert from 'node:assert/strict';
 const root='archive/md-001',project='projects/math-design/experiments/MD-001';
@@ -21,7 +22,7 @@ export function materialize(){
   const copy=trial.runs[name];
   geometry.paths.forEach((p,i)=>p.name=i?'Hindwing':'Forewing');
   Object.assign(geometry,{logic:copy.logic,continuity:copy.continuity});
-  trial.runs[name]={...copy,
+  trial.runs[name]={...copy,history:history(name),
     source,sha256:geometry.sourceHash,events:'evidence/'+name+'/events.json',process:'downloads/'+name+'.zip',
     draft:base+'/'+name+'-draft.html',report:'evidence/geometry.json',
     seconds:Math.round(manifest.elapsedMs/1000),calls:manifest.tools,tokens:manifest.usage?.totalTokens??null,

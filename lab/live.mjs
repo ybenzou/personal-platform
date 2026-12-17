@@ -22,8 +22,14 @@ try{
  }
  console.log('Live',await page.title(),(await page.locator('body').innerText()).slice(0,180));
  await page.goto(base+'#project/math-design');await page.reload({waitUntil:'networkidle'});
- await page.waitForSelector('iframe',{timeout:10000});
- await page.frameLocator('iframe').locator('#screen').waitFor();
+ await page.waitForSelector('.sequence.ready',{timeout:20000});
+ for(const key of ['experimental','control']){
+  if(key==='control')await page.locator('.compare').click();
+  await page.locator('.sequence.ready').waitFor();
+  const start=await page.locator('.sequence').getAttribute('data-index');
+  await page.waitForFunction(idx=>document.querySelector('.sequence').dataset.index!==idx,start,{timeout:45000});
+  assert.equal(await page.locator('.sequence canvas,.sequence svg').count(),0);
+ }
  assert.deepEqual(errors,[]);
  const old=await page.request.get('https://ybenzou.github.io/levels/');
  console.log('Previous site HTTP',old.status());

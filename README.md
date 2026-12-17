@@ -1,6 +1,6 @@
 # ybenzou · Projects
 
-[Portfolio](https://ybenzou.github.io/personal-platform/) · [Butterfly](https://ybenzou.github.io/personal-platform/#project/math-design) · [Geometric plan](https://ybenzou.github.io/personal-platform/#experiment/MD-001/process/experimental/geometry) · [MathDesign 1.0.0](https://github.com/ybenzou/math-design/tree/v1.0.0)
+[Portfolio](https://ybenzou.github.io/personal-platform/) · [Butterfly](https://ybenzou.github.io/personal-platform/#project/math-design) · [Process and source](https://ybenzou.github.io/personal-platform/#experiment/MD-001/process/experimental) · [MathDesign 1.0.0](https://github.com/ybenzou/math-design/tree/v1.0.0)
 
 ## Did the geometry come before the drawing?
 
@@ -19,9 +19,9 @@ MD-001 asks whether an AI artist establishes a mathematical plan, reasons about 
 
 ### What the animation shows
 
-The [presentation layer](site/public/capture.js) runs a temporary copy of each original in a sandboxed frame. It samples real Canvas buffers after drawing calls. Jade Tide draws both hindwings, both forewings, the body and the scale texture. Tide draws one side at a time and then adds the body and surface texture. [The replay](site/public/replay.js) uses anime.js for a 20-second loop. Camera movement, coordinates, curve tracing and transitions are explanatory additions. The last hold exposes the original rendering. Reduced motion uses this still frame.
+[The portfolio loop](site/public/replay.js) presents one original browser preview for each saved drawing version. The MathDesign session starts with an SVG sketch and continues through four HTML revisions. The control starts with a colored HTML drawing and includes seven versions. Neither sequence contains an added axis, diagram or reconstructed layer. The loop uses editorial timing and transitions. Reduced motion keeps the chronological sequence with slow dissolves only.
 
-The diagram is extracted from the finished paths. Its playback order is an illustration of program execution, not a recording of the model’s decisions. The original process records and source downloads preserve their original language and hashes. The site presents the prompt in translation.
+[Preview selection](lab/history.mjs) uses timestamps and exact file hashes to match a desktop capture to each save. The source archive includes all other previews, including mobile views and temporary checks. No evidence establishes an explicit full mathematical blueprint before rendering. The geometry report is a separate retrospective check. Its contents are never used to draw either animation.
 
 The right antenna provides a specific check. Its last two cubic control points are (85,224) and (150,236). The endpoint derivative is (195,36). The drawing computes atan2(12,65) and rotates the tip by about 10.46°. A replay observes that orientation in the actual Canvas transform. The antenna function appears after the first HTML, so this local derivation cannot establish that the entire drawing was planned in advance.
 

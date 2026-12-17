@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {read} from './archive.mjs';
 import {base} from './data.mjs';
+import {hash} from './session.mjs';
+
 export async function interactions(ctx,url,inspect){
  const browser=ctx.browser(),page=await ctx.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  const result=read('dist/'+base+'/results.json');
  page.setDefaultTimeout(15000);
- await page.goto(url+'#experiment/MD-001');
- await page.waitForSelector('[data-group=experimental][aria-pressed=true]');
- const verifyLink=async()=>{
+ await page.goto(url+'#project/math-design/show/experimental');
+ const verifyLinks=async()=>{
   const links=await page.locator('main a[href]').evaluateAll(list=>list.map(a=>a.getAttribute('href')));
   for(const link of links){
    if(link.startsWith('#')||link.startsWith('https://'))continue;
@@ -17,54 +18,32 @@ export async function interactions(ctx,url,inspect){
   }
  };
  for(const key of ['experimental','control']){
-  const g=result.runs[key].geometry;
-  await page.locator('[data-tab="0"]').click();
-  await page.locator('[data-group='+key+']').click();
-  const art=page.locator('iframe').first();
-  await page.waitForFunction(()=>document.querySelector('iframe')?.srcdoc.includes('<canvas'));
-  assert.equal(await art.getAttribute('sandbox'),'allow-scripts');
-  assert((await art.getAttribute('srcdoc')).includes(g.paths[0].d.split(' Q')[0]));
-  const f=page.frameLocator('iframe').first();
-  await f.locator('#screen').waitFor();
-  assert.equal(await f.locator('input,button,video').count(),0);
-  assert.equal(await f.locator('#screen').getAttribute('data-ms'),'16000');
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await art.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
-  assert.notEqual(await f.locator('#screen').getAttribute('data-ms'),'16000');
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('[data-tab="1"]').click();
-  await page.locator('#trace').waitFor();
-  await verifyLink();
-  await page.locator('#trace').press('End');
-  assert.equal(Number(await page.locator('#cursor').getAttribute('cx')),g.origin[0]+g.cubic[3][0]);
-  assert.equal(Number(await page.locator('#cursor').getAttribute('cy')),g.origin[1]+g.ySign*g.cubic[3][1]);
-  await page.locator('#trace').press('Home');
-  assert.equal(Number(await page.locator('#cursor').getAttribute('cx')),g.origin[0]+g.cubic[0][0]);
-  await page.locator('[data-layer=wing0]').uncheck();
-  assert(!await page.locator('#wing0').first().isVisible());
-  await page.locator('[data-layer=wing0]').check();
+  const run=result.runs[key];
+  if(key==='control')await page.locator('.compare').click();
+  const sequence=page.locator('.sequence.ready');
+  await sequence.waitFor();
+  assert.equal(await page.locator('main button').count(),1);
+  assert.equal(await sequence.locator('canvas,svg,input,video,button').count(),0);
+  assert.deepEqual(await sequence.locator('img').evaluateAll(list=>list.map(i=>i.getAttribute('src'))),run.history.map(f=>f.image));
+  for(const item of run.history)assert.equal(hash(fs.readFileSync('dist/'+item.image)),item.previewHash);
+  const first=await sequence.getAttribute('data-index');
+  await page.waitForFunction(index=>document.querySelector('.sequence').dataset.index!==index,first);
+  await page.locator('#record summary').click();
+  assert.equal(await page.locator('.editions li').count(),run.history.length);
+  await verifyLinks();
   for(const width of [320,390,768,1440]){
    await page.setViewportSize({width,height:850});
-   await inspect(page,'process-'+key);
+   await inspect(page,'record-'+key);
   }
+  await page.locator('#record summary').click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
  }
- for(const tab of [2,3]){
-  await page.locator('[data-tab="'+tab+'"]').click();
-  await verifyLink();
-  for(const width of [320,1280]){
-   await page.setViewportSize({width,height:820});
-   await inspect(page,'tab-'+tab);
-  }
- }
- await page.goto(url+'#about');await page.getByRole('heading',{name:'About',exact:true}).waitFor();await verifyLink();
- await page.goto(url+'#home');await page.locator('#search').waitFor();
- for(const mode of ['wire','color','split']){
-  await page.locator('[data-mode='+mode+']').click();
-  await page.locator('[data-mode='+mode+'][aria-pressed=true]').waitFor();
- }
- await page.locator('[data-mode=wire]').waitFor();
+ await page.reload();
+ await page.locator('.compare[aria-checked=false]').waitFor();
+ await page.goto(url+'#about');await page.getByRole('heading',{name:'About',exact:true}).waitFor();await verifyLinks();
+ await page.goto(url+'#home');await page.locator('.plate canvas').waitFor();
+ assert.equal(await page.locator('main button:visible').count(),0);
  assert.equal(await page.evaluate(()=>localStorage.length),0);
  assert.deepEqual(errors,[]);
- console.log(browser.browserType().name(),'originals, geometry controls, sources, no local data passed');
+ console.log(browser.browserType().name(),'saved previews, reduced and standard motion, source and comparison passed');
 }

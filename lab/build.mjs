@@ -33,6 +33,7 @@ for(const group of ['control','experimental','site']){
  cp(folder+'/events.json',prefix+'/events.json');
  if(draft)cp(folder+'/snapshots/'+draft,prefix+'/draft.png');
  if(group!=='site'){
+  for(const item of runs[group].history)cp(folder+'/snapshots/'+item.previewHash+'.png',dist+'/'+item.image);
   cp(project+'/measurements/'+group+'/report.json',prefix+'/report.json');
   const pack='.tmp/share-'+group;
   fs.rmSync(pack,{force:true,recursive:true});

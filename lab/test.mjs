@@ -37,7 +37,7 @@ async function sized(engine){
  page.on('pageerror',e=>errors.push([engine.name(),e.message]));
  page.on('response',r=>{if(r.status()>=400)errors.push([r.url(),r.status()])});
  await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
- const routes=[['home','#search'],['project/math-design','main h1'],['experiments','main a[href="#experiment/MD-001"]'],['experiment/MD-001','iframe'],['about','main h1']];
+ const routes=[['home','.plate canvas'],['project/math-design','main h1'],['experiments','main a[href="#experiment/MD-001"]'],['experiment/MD-001','.sequence.ready'],['about','main h1']];
  for(const [route,ready] of routes){
   await page.goto(url+'#'+route,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(hash=>location.hash==='#'+hash,route);
@@ -71,7 +71,7 @@ async function sized(engine){
   const failed=await ctx.newPage();let attempts=0;
   await failed.route('**/inputs/catalog.json',r=>attempts++?r.continue():r.abort());
   await failed.goto(url);await failed.locator('main button').first().click();
-  await failed.locator('#search').waitFor();
+  await failed.locator('.plate canvas').waitFor();
   console.log('120 records, category, pagination, keyboard search, back and retry OK');
  }
  await ctx.close();
