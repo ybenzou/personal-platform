@@ -1,0 +1,21 @@
+{
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "fflate": "0.8.2",
+    "playwright": "1.58.2",
+    "pngjs": "7.0.0",
+    "typescript": "5.8.3"
+  },
+  "name": "personal-platform",
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc && node lab/build.mjs",
+    "test": "npm run build && node lab/test.mjs",
+    "start": "node lab/serve.mjs",
+    "check": "node lab/check.mjs",
+    "verify": "node lab/verify.mjs",
+    "measure": "node lab/measure.mjs"
+  },
+  "private": true
+}
