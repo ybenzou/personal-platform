@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>碧潮 · 凤蝶</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; display:grid; place-items:center; height:100vh; height:100dvh;
+ background:radial-gradient(ellipse at 46% 38%,#fffdf6,#faf6ed 55%,#f0eadf)}
+canvas {display:block; width:min(100vw,138vh); width:min(100vw,138dvh); height:auto;
+ filter:drop-shadow(.28vmin .74vmin .55vmin #311d151b) drop-shadow(.55vmin 2.1vmin 1.8vmin #33221237)}
+</style>
+</head>
+<body>
+<canvas role="img" aria-label="一只展翅的凤蝶。蓝绿色的翅膀镶着深蓝色波浪边，翅尖点缀着乳白斑，后翅上有橙色眼斑和两条修长的燕尾。"></canvas>
+<script>
+'use strict';
+// 绘制空间以翅根中心为原点，向右为 x 正向，向上为 y 正向。
+// 左右翅共用轮廓，光照、细纹和触角分别绘制。
+const art = document.querySelector('canvas');
+const field = {width:1100, height:796, top:350};
+const unit = innerWidth < 650 ? 2 : 3;
+art.width = field.width * unit;
+art.height = field.height * unit;
+const ctx = art.getContext("2d",{willReadFrequently:true});
+ctx.setTransform(unit,0,0,-unit,art.width/2,field.top*unit);
+ctx.lineCap='round';
+ctx.lineJoin='round';
+const fore = 'M8 26 C63 108 191 213 337 257 Q416 282 463 281 C485 281 494 273 486 252 Q470 204 455 172 Q435 137 437 117 Q411 87 411 62 Q380 42 381 12 Q346 -2 343 -29 Q302 -34 293 -59 Q248 -58 238 -77 C175 -79 69 -50 9 -16Z';
+const hind = 'M7 9 Q179 -2 304 -35 Q346 -68 317 -106 Q335 -145 296 -166 Q298 -206 251 -221 C232 -267 260 -322 268 -363 C279 -415 241 -395 225 -343 C213 -303 211 -267 185 -259 Q144 -302 101 -264 Q62 -271 48 -227 Q18 -216 17 -173 Q-1 -123 7 9Z';
+const ink='#090d1b', cream='#ffe6ad';
+function series(id){
+  let s=54321;
+  for(let c of id) s=Math.imul(31,s)+c.charCodeAt(0)|0;
+  return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0; return s/4294967296};
+}
+function stops(g,list){
+  list.forEach((c,i)=>Array.isArray(c)?g.addColorStop(...c):g.addColorStop(i/(list.length-1),c));
+  return g;
+}
+function glow(x,y,r,...colors){return stops(ctx.createRadialGradient(x,y,0,x,y,r),colors)}
+function line(x,y,a,b,...colors){return stops(ctx.createLinearGradient(x,y,a,b),colors)}
+function path(d){return typeof d==='string'?new Path2D(d):d}
+function fill(d,col){ctx.fillStyle=col; ctx.fill(path(d))}
+function edge(d,col,w){ctx.lineWidth=w; ctx.strokeStyle=col; ctx.stroke(path(d))}
+function dot(x,y,rx,ry,col,angle=0){
+  const p=new Path2D();
+  p.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+  fill(p,col);
+}
+function place(x,y,angle,fn){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle); fn(); ctx.restore();
+}
+function clipped(d,fn){
+  ctx.save(); ctx.clip(path(d)); fn(); ctx.restore();
+}
+function pair(fn){
+  for(let side of [-1,1]){
+    ctx.save();ctx.scale(side,1);fn(side);ctx.restore();
+  }
+}
+function veins(list){
+  for(let [d,w=2.5] of list){
+    for(let [k,c] of [[5,'#060c2415'],[3,'#03082621'],[1.65,'#00102455'],[1,'#081021ee']]) edge(d,c,w*k);
+    ctx.save();ctx.translate(0,w*.48);
+    edge(d,'#ade9dc70',.58); ctx.restore();
+  }
+}
+// 顺着翅脉生长的鳞纹
+function rays(id,count,x0,y0,x1,y1){
+  const rand=series(id);
+  for(let i=0;i<count;i++){
+    let x=x0+rand()*(x1-x0), y=y0+rand()*(y1-y0);
+    let a=Math.atan2(y-10,x+5)+.08*(rand()-.5);
+    let len=2+rand()**3*39, dx=Math.cos(a)*len,dy=Math.sin(a)*len;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);
+    ctx.strokeStyle=rand()<.53?'#010a2a1d':'#d5ffe50c';
+    ctx.lineWidth=.22+rand()**3*1.5;ctx.stroke();
+  }
+}
+function flecks(id,x,y,rx,ry,n,size,angle,palette){
+  const rand=series(id);
+  place(x,y,angle,()=>{
+    for(let i=0;i<n;i++){
+      let a=rand()*6.283, t=rand()**.65, s=(.12+rand()**3)*size;
+      dot(Math.cos(a)*t*rx,Math.sin(a)*t*ry,s*1.55,s,palette[Math.floor(rand()*palette.length)],rand()*.6-.3);
+    }
+  });
+}
+const sparks=['#bcfffea0','#64ffd8af','#ecfffadb','#0e94faaa','#42ccc982'];
+// 外缘的鳞斑，局部 x 指向翅尖
+function pearl(x,y,w,h,a,warm=false){
+  place(x,y,a,()=>{
+    const c=warm?['#ff7533','#ffc45a','#fff1b0']:['#8dcfc4','#faffeb','#fff1c5'];
+    ctx.scale(w,h);
+    fill('M-1 -.14 C-.9 -.66 -.41 -.72 .02 -.95 Q.62 -1.16 .78 -.51 C1.19 .1 .92 .89 .5 .99 Q-.13 1.05 -.64 .56Z',line(-1,0,1,0,...c));
+  });
+}
+function moon(x,y,w,h,a,col){
+  place(x,y,a,()=>{
+    ctx.scale(w,h);
+    fill('M-1 -.19 Q-.52 .83 -.08 .89 Q.5 1.03 1 -.42 Q.67 -.09 .24 -.52 Q-.32 -.98 -1 -.19',col);
+  });
+}
+
+function lower(side){
+  const blue='M7 6 L316 -41 Q298 -86 248 -88 Q284 -116 232 -125 Q246 -156 203 -157 Q200 -187 150 -175 Q124 -199 100 -171 Q88 -196 60 -178 Q31 -157 12 -110Z';
+  fill(hind,line(56,-60,249,-283,'#050c16','#101a35','#080817','#131524'));
+  clipped(hind,()=>{
+    for(let w=42;w>0;w-=3) edge(blue,w>22?'#153bb427':'#0c6cee31',w);
+    fill(blue,glow(2,5,288,'#06091b',[.25,'#052048'],[.43,'#0169b4'],[.57,'#08dbd6'],[.69,side<0?'#4afada':'#2fe6e8'],[.82,'#0886ee'],'#162674'));
+    clipped(blue,()=>{
+      fill(blue,glow(32,-160,133,'#211684','#241dae68','#223e8800'));
+      rays('lower'+side,8000,6,-220,297,-5);
+      for(let [x,y] of [[76,-149],[123,-154],[169,-149],[205,-130],[235,-104]]){
+        flecks('haze'+x+side,x,y,38,24,134,1.3,Math.atan2(y,x),sparks);
+      }
+    });
+    const gleam=glow(154,-116,92,'#78f9df80','#baffd400');
+    fill('M74 -64 Q149 -118 175 -174 Q148 -154 74 -64 M133 -123 Q168 -131 236 -171 Q147 -92 133 -123 M156 -85 Q197 -89 275 -130 Q213 -86 156 -85',gleam);
+    veins([
+      ['M14 -13 Q119 -43 317 -106',3.6],
+      ['M18 -16 Q103 -75 142 -91 Q213 -114 296 -166',3.5],
+      ['M15 -20 Q79 -99 122 -125 Q174 -161 251 -221',3.3],
+      ['M142 -91 Q124 -99 122 -125 Q100 -124 84 -147',2.7],
+      ['M98 -107 Q157 -161 185 -259',2.7],
+      ['M17 -31 Q77 -121 84 -147 Q98 -191 101 -264',3.8],
+      ['M37 -67 Q32 -142 48 -227',2.8],
+      ['M157 -151 Q215 -190 222 -275 Q228 -329 260 -379',2.5]
+    ]);
+    fill('M227 -242 Q228 -293 254 -344 C272 -383 252 -393 242 -362 Q221 -311 227 -242',line(224,-248,260,-378,'#0c1035','#0f4199','#17bdd7','#80ffdf'));
+    fill('M229 -264 Q233 -306 254 -349 Q236 -314 229 -264','#83eee9');
+    fill('M231 -284 Q237 -324 262 -371 Q240 -337 231 -284','#020c21be');
+    flecks('tail'+side,248,-346,38,7,130,1,-1.15,sparks);
+    rays('soft'+side,6600,12,-282,320,-33);
+    fill(hind,line(8,-110,81,-100,'#05071a','#0c0f2099','#05082400'));
+    edge(hind,ink,10);edge(hind,'#d0aa6ba3',3);
+    for(let [x,y,w,h,a] of [[310,-85,14,6,-1.78],[307,-132,18,7,-2.03],[273,-196,20,7,-2.44],[147,-272,21,7,3.11],[74,-250,16,6,2.58],[35,-202,11,5,2.02]]){
+      moon(x,y,w,h,a,cream);
+    }
+    for(let [x,y,w,h,a] of [[291,-80,8,5,-.29],[273,-122,10,6,-.52],[247,-169,13,8,-.66],[207,-211,14,8,-1.05],[73,-214,11,7,-1.88],[44,-171,6,4,-1.78]]){
+      flecks('fire'+x+y+side,x,y,w*1.72,h*1.49,100,1.41,a,['#ff702f','#ffc532','#ffedbd9c']);
+      pearl(x,y,w,h,a,true);
+    }
+    for(let [x,y,w,h,a] of [[256,-100,13,6,-2.05],[230,-142,16,7,-2.25],[186,-176,19,8,-2.49],[84,-185,11,5,2.88]]){
+      moon(x,y,w,h,a,'#57e6ed');
+      flecks('tide'+x+side,x,y,w*1.4,h*1.36,135,1.42,a,sparks);
+    }
+    // 眼斑：橙红晕圈、墨心和蓝色弧光
+    place(135,-218,.28,()=>{
+      dot(0,0,40,43,glow(0,0,43,'#06091a','#040818','#05071800'));
+      flecks('corona'+side,0,0,36,38,900,1.35,0,['#fd4827ad','#ffaf36c3','#cf32219e']);
+      fill('M-30 -9 C-36 14 -20 34 1 33 C27 33 36 12 28 -13 C23 -34 -19 -45 -30 -9',line(-6,-32,5,33,'#ed3520','#ff671a','#ffbf40','#ffe49a'));
+      dot(-2,5,24.3,23,ink);
+      fill('M-22 8 Q-20 29 4 26 Q19 22 21 8 Q4 24 -22 8',line(-22,12,19,18,'#0871ce','#6bfff1','#1466dd'));
+      dot(-9,13,5.3,3.6,'#fffbe1',.36);
+      dot(-1,16,2.2,1.8,'#eaffe1');
+      flecks('iris'+side,3,-9,15,5,87,1.05,.28,sparks);
+      edge('M-22 -16 Q-6 -38 18 -18','#ffb02d',2.3);
+    });
+    // 前翅投在后翅上的阴影
+    ctx.save();ctx.translate(1,-6);
+    for(let w=35;w>0;w-=3)edge(fore,'#01051a23',w);
+    ctx.restore();
+  });
+  edge(hind,ink,1.65);
+}
+
+function upper(side){
+  const left=side<0;
+  const blue='M10 18 Q123 167 311 230 L299 213 Q352 232 370 227 Q347 205 309 183 Q357 193 364 175 C367 159 331 145 320 134 Q350 136 361 116 Q350 99 312 87 Q342 75 332 56 Q320 43 285 41 Q309 24 290 9 Q272 3 244 3 Q262 -21 233 -32 Q218 -34 191 -28 Q201 -45 176 -46 Q116 -46 12 -11Z';
+  fill(fore,line(200,275,285,-67,'#242331','#090e1c','#0a1021','#121228','#080b14'));
+  clipped(fore,()=>{
+    for(let w=47;w>0;w-=3) edge(blue,w>23?'#1736ac20':'#0a64e828',w);
+    const iridescence=glow(23,-40,left?438:413,
+      '#060620',[.18,'#06364b'],[.35,'#009eae'],[.51,'#51f3d0'],
+      [.63,left?'#1ddfe0':'#08cdda'],[.76,'#068aea'],[.91,'#133da5'],'#222364');
+    fill(blue,iridescence);
+    clipped(blue,()=>{
+      fill(blue,glow(207,143,102,'#deff928c','#3bffd917','#33ffd000'));
+      fill(blue,glow(154,-53,122,'#271aca9e','#1945d000'));
+      for(let w=24;w>0;w-=4)edge(blue,'#061d5a10',w);
+      rays('upper'+side,11800,5,-60,380,240);
+      for(const [x,y] of [[272,206],[311,169],[317,116],[301,65],[255,25],[211,-12],[148,-29]]){
+        flecks('dew'+x+side,x,y,57,19,150,1.24,Math.atan2(y,x),sparks);
+      }
+    });
+    // 虹彩在不相邻的翅脉间略微错开
+    const light=line(77,60,317,70,'#0dd1f600','#95ffd765','#eaffb29c','#22e6eb12');
+    fill('M61 40 Q187 90 211 110 Q204 133 215 139 Q135 85 61 40',light);
+    fill('M225 140 Q254 151 351 164 Q246 137 237 118 Q223 117 225 140',light);
+    fill('M189 63 Q217 99 319 116 Q276 116 222 100 Q198 91 189 63',light);
+    fill('M148 25 Q168 58 274 62 Q188 44 148 25',light);
+    fill('M82 1 Q196 -1 274 15 Q272 24 175 17 Q107 13 82 1',light);
+    // 前缘和中室
+    fill('M10 26 Q172 216 385 256 Q184 188 18 15Z','#0e293793');
+    edge('M20 36 Q171 213 377 259','#c2c19c94',1.7);
+    fill('M35 51 Q129 156 280 220 Q134 145 35 51','#63e9cf80');
+    fill('M56 54 Q177 168 288 209 Q183 155 56 54','#b3ffe548');
+    fill('M8 30 Q96 93 220 146 Q147 92 8 21', '#063f5c4a');
+    fill('M15 14 Q108 51 181 47 Q124 60 15 18','#cbffe565');
+    veins([
+      ['M11 24 Q137 166 323 238 Q390 262 460 276',3.5],
+      ['M11 19 Q109 98 219 145 Q333 199 471 247',3.7],
+      ['M219 145 Q211 128 224 105 Q199 97 187 57 Q160 46 144 18',3.6],
+      ['M224 105 Q316 122 437 117',2.65],
+      ['M219 145 Q342 169 455 172',2.8],
+      ['M272 155 Q369 192 463 196',2],
+      ['M187 57 Q295 79 411 62',3.1],
+      ['M144 18 Q258 33 381 12',3],
+      ['M11 5 Q61 17 144 18',3.9],
+      ['M11 -3 Q170 -15 343 -29',3.6],
+      ['M86 -10 Q162 -42 293 -59',2.6],
+      ['M8 -9 Q137 -63 238 -77',2.3]
+    ]);
+    // 细长的墨色鳞片，打破蓝色外缘
+    for(let [x,y,dx,dy] of [[358,194,52,17],[371,133,55,9],[354,87,49,1],[321,40,47,0],[278,0,43,-4],[229,-27,55,-6]]){
+      let r=series('tips'+x+side);
+      place(x,y,Math.atan2(dy,dx),()=>{
+        for(let i=0;i<96;i++){
+          let v=r()*2-1;
+          dot(-dx*(1-v*v)*r(),v*10,r()*14+1,r()*1.25,'#080d20a1',-.04*v);
+        }
+      });
+    }
+    rays('silk'+side,8200,0,-80,483,280);
+    fill(fore,glow(12,9,135,'#060819','#071529b3','#092e4200'));
+    edge(fore,ink,9);
+    edge(fore,'#86705a',2.5);
+    edge('M8 26 C63 108 191 213 337 257 Q416 282 463 281','#f1ce9290',3.6);
+    // 蓝白色亚缘斑
+    for(let [x,y,w,h,a] of [[389,242,20,6,.4],[404,213,26,10,.32],[406,185,13,6,.32],[391,146,21,13,.25],[373,93,17,11,.18],[347,46,14,10,.13],[310,0,10,7,.03],[265,-32,8,5,-.16]]){
+      flecks('mist'+x+side,x-12,y-2,w*2.1,h*1.31,104,1.6,a,sparks);
+      pearl(x,y,w,h,a);
+    }
+    for(let [x,y,w,h,a] of [[466,266,6,3,.1],[452,238,8,4,.47],[439,209,5,3,.35],[422,150,5,3,.34],[398,97,5,3,.23],[368,47,4,3,.11],[332,3,4,3,0],[287,-31,3,2,0],[221,-56,5,3,-.27]])pearl(x,y,w,h,a,true);
+    for(let [x,y,w,h,a] of [[473,229,9,4,-1.94],[460,197,11,4,-1.97],[441,149,14,5,-1.96],[418,96,14,6,-2.04],[391,43,14,6,-2.14],[358,-3,14,6,-2.28],[315,-40,15,5,-2.63],[267,-55,12,4,-2.89]]){
+      moon(x,y,w,h,a,cream);
+    }
+  });
+  edge(fore,'#121422',1.7);
+}
+
+// 触角的末端由同一条曲线的切线确定方向
+function antenna(side){
+  const tip=side<0?[143,229]:[150,236], [x,y]=tip;
+  const ctrl=[x-65,y-12];
+  let d='M6 56 C27 119 '+ctrl.join(' ')+' '+tip.join(' ');
+  edge(d,'#201928',2.15);
+  edge(d,'#665548',.74);
+  fill('M4 57 Q14 86 35 120 Q18 91 8 58',ink);
+  place(x,y,Math.atan2(y-ctrl[1],x-ctrl[0]),()=>{
+    fill('M-25 -4 Q-12 .9 -3 3 C11 6 14 -4 2 -4 Q-5 -3 -25 -4',line(-19,0,9,0,'#100e16','#23202b','#382828'));
+    dot(4,-.25,3.7,2.4,'#ca823c');
+    dot(4,.7,2,1,'#ffe098');
+    edge('M-12 .2 Q-5 3 2 2','#b58558',.76);
+  });
+}
+function down(id,x0,y0,x1,y1,count,span,length,colors){
+  const rand=series(id);
+  for(let i=0;i<count;i++){
+    let x=x0+rand()*(x1-x0), y=y0+rand()*(y1-y0);
+    let a=span[0]+rand()*(span[1]-span[0]);
+    let l=length*(.2+.8*rand()**2), dx=Math.cos(a)*l,dy=Math.sin(a)*l;
+    ctx.beginPath();ctx.moveTo(x,y);
+    ctx.quadraticCurveTo(x+.47*dx-.05*dy,y+.47*dy+.05*dx,x+dx,y+dy);
+    ctx.lineWidth=.18+rand()*.72;
+    ctx.strokeStyle=colors[Math.floor(rand()*colors.length)];ctx.stroke();
+  }
+}
+function body(){
+  const fur=['#002334ca','#0a1228','#040a1e9c','#91d8c992','#0baba69e','#86a2a980'];
+  ctx.save(); ctx.globalAlpha=.65;
+  pair(side=>{
+    ctx.globalAlpha=1; antenna(side);ctx.globalAlpha=.57;
+    down('shoulders'+side,8,2,31,27,760,[-.36,.84],57,fur);
+    down('base'+side,6,-52,21,-8,630,[-1.32,-.22],55,fur);
+    down('flare'+side,9,0,17,20,89,[.17,.78],69,['#20eac587','#caffe590','#05d9cd8f']);
+  });
+  ctx.restore();
+  const shell=line(-14,0,14,0,'#030713','#233e49','#131a2a','#090d1b','#010312');
+  dot(0,-80,15,85,ink);
+  for(let i=7;i>=0;i--){
+    let y=-32-i*17;
+    place(0,y,0,()=>{
+      ctx.scale([1,1,1,.98,.95,.9,.78,.56][i],1);
+      fill('M-13 7 Q0 -2 13 7 Q17 -9 10 -16 Q0 -24 -10 -16 Q-17 -9 -13 7',shell);
+      edge('M-13 -10 Q-2 -23 13 -10','#579294a6',1.4);
+      edge('M-10 -10 Q-5 -15 1 -16','#e1d5a46b',.9);
+      pair(side=>{
+        dot(10.7,-9,1.65,3.6,i%2===0?'#ffd797':'#81d6cd',-.19);
+        dot(5,-6,1.4,5,'#35cfc386');
+      });
+    });
+  }
+  down('velvet',-9,-30,9,-151,940,[-1.66,-1.45],10,fur);
+  // 头部和复眼
+  dot(0,52,14,15,'#050917');
+  pair(side=>{
+    dot(10,56,5.4,7.1,'#060817',.14);
+    dot(11,58,3.2,3.6,'#343337');
+    dot(10,60,1.7,1.4,'#ffeec6');
+    dot(4,62,2.3,3,'#6edeca');
+    dot(7,46,3,3.8,'#fff3cb');
+  });
+  down('forehead',-6,54,6,64,170,[.78,2.34],6,fur);
+  dot(0,4,20,42,ink);
+  dot(0,9,16,36,shell);
+  pair(side=>{
+    down('mantle'+side,3,-24,14,32,1140,[-1.47,-.87],21,fur);
+    down('crest'+side,6,5,11,34,144,[-1.5,-1.13],16,['#77ffddaa','#06b9b4aa','#137a97b4']);
+    down('flank'+side,12,-14,16,18,210,[-1.6,-1.16],27,['#f4d695a3','#96aeac5c','#071024']);
+    dot(13,32,3.6,5.2,cream,.39);
+    dot(19,23,2.8,3.2,'#e8eaca');
+    dot(16,13,1.7,2.6,'#d9fbd5');
+    dot(6,37,2.4,3,'#65f4ca');
+  });
+  down('spine',-5,-20,5,38,1100,[-1.82,-1.4],19,['#080b1b','#1964729c','#010815','#01050f']);
+}
+
+// 在高分辨率图层上合成鳞粉。低频起伏决定色泽，细噪声打散色块边缘。
+function scales(){
+  const W=art.width,H=art.height;
+  const data=ctx.getImageData(0,0,W,H);
+  const dst=data.data, src=new Uint8ClampedArray(dst);
+  const rand=series('chitin'),grid=Float32Array.from({length:512*512},()=>rand()-.5);
+  function noise(x,y){
+    const i=x|0, j=y|0, u=x-i,v=y-j;
+    const a=(j&511)*512,b=((j+1)&511)*512, l=i&511,r=(i+1)&511;
+    return ((1-u)*grid[a+l]+u*grid[a+r])*(1-v)+((1-u)*grid[b+l]+u*grid[b+r])*v;
+  }
+  for(let j=0;j<H;j++){
+    let y=j/unit;
+    for(let i=0;i<W;i++){
+      const n=(j*W+i)*4;
+      if(!src[n+3])continue;
+      let x=i/unit, dx=Math.abs(x-field.width*.5),dy=y-field.top;
+      let wing=Math.min(1,Math.max(0,(dx-22)/34));
+      if(dy < -65 && dy < -dx*.89-45)wing=0;
+      let f=noise(.54*x,.54*y),g=noise(.57*y,.57*x);
+      let wobble=(.07+wing*.62)*unit;
+      let sx=Math.round(wobble*(1.7*f+1.18*(rand()-.5)+1.7*noise(x*.16,y*.16)));
+      let sy=Math.round(wobble*(1.7*g+1.18*(rand()-.5)+1.85*noise(y*.16,x*.16)));
+      let k=n+4*(sx+W*sy);
+      if(src[k+3]<240)k=n;
+      const a=src[k],b=src[k+1],c=src[k+2];
+      const light=noise(x*.089,y*.096)+noise(x*.036,y*.026);
+      const fleck=rand()+rand()-1;
+      const luma=Math.min(1,(a+b+c)/330);
+      let change=(fleck*.185+f*.13+g*.11+light*.13)*(.16+1.22*luma);
+      let grain=fleck*10+g*5+f*4;
+      if(rand()<.018)grain+=rand()**4*(44+58*luma);
+      dst[n]=a*(1+change)+grain+light*luma*14;
+      dst[n+1]=b*(1+change*.74)+grain;
+      dst[n+2]=c*(1+change*.6)+grain-light*luma*22;
+    }
+  }
+  ctx.putImageData(data,0,0);
+}
+function paint(){
+  ctx.clearRect(-field.width/2,field.top-field.height,field.width,field.height);
+  pair(lower);
+  pair(upper);
+  body();
+  scales();
+}
+paint();
+</script>
+</body>
+</html>

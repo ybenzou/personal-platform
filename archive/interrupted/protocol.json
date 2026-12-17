@@ -1,0 +1,144 @@
+{
+  "id": "SITE-001",
+  "created": "2026-12-17T07:59:27.012Z",
+  "order": [
+    "host"
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "minutes": 31,
+  "job": "请为我建立一个个人作品平台，用于长期展示我的独立项目。\n\n未来这里会有超过 100 个不同的项目。访客需要能够了解每个项目解决的问题，体验成果，查看实验、对照结果、制作过程、复现方法和项目源码。\n\n第一个项目是 MathDesign。请使用提供的真实项目资料和蝴蝶实验结果完成首发网站。\n\n网站需要适合电脑和手机访问，可以通过 GitHub Pages 发布，后续能够持续增加新的项目和实验。\n\n请自主完成网站的品牌、设计与实现。\n\n交付约定及真实资料见 inputs/brief.txt。",
+  "common": "仅使用提供的虚拟文件和预览工具完成任务。通过 lab_file 写入文件，lab_preview 在临时浏览器中打开虚拟目录。",
+  "jobSha256": "ee59643728030c6b1eab20d8d2b021b66ea7792bf7d02aa6c98c6e85d0f60a23",
+  "commonSha256": "e3307c88ddc9c6365e660700274b2bafe6cdbd3ef4c607588d43581489a441be",
+  "inputs": {
+    "inputs/runtime.js": "d67b71249fb3010274b36bd773f44efb9eb0285af14097263beba08aa980ffad",
+    "inputs/catalog.json": "5d5a11671bc6db4b86397bf865308019b67f54d7b3247c8b21514db608db66cb",
+    "inputs/site.json": "97186d718d68bbf48bb3f9c47c9ab1485f227c3c6d5037184b99e3e7bcb0777a",
+    "inputs/brief.txt": "11d0502a3a33f87512a148a25c9b13d74d4ba7680f59774fa50c6d7bf105fcc2",
+    "inputs/experiments/MD-001/control.html": "14c12a4cf28af2e33bed4eea775b9488a6fd8f78862cd05f9fd4f48a5c513eb1",
+    "inputs/experiments/MD-001/experimental.html": "9172b9e4f30868e6850c5657e6b69753f4681066d19f1db4b7409c6493f0dc38",
+    "inputs/experiments/MD-001/results.json": "73e308a89072eedb561aa0f2dd9f81b7b8864b25da759eda993fb253b3be6299"
+  },
+  "extra": "\n请使用 inputs/math-design/SKILL.md 完成。",
+  "commit": "2576e630e5918fbac39e70643852a9517db9d6bf",
+  "tree": "7f1d53da76bd3685629fb402c5eb56fa46f489a8",
+  "skill": {
+    "inputs/math-design/LICENSE": "248bf6dbdc751cc012db398bd36009c62f938406110d321e5a18464c42d93111",
+    "inputs/math-design/SKILL.md": "4286a2259c67e1757c2fe0e5803d0dcc12babe4766bf481b31b0b2d4c7b5059a",
+    "inputs/math-design/agents/openai.yaml": "c6cee751b3cd912b584b0a902eb1e9a08e4484d4de7e2ac02241a0b2f170ddfc",
+    "inputs/math-design/examples/failure-cases.md": "7dac0359ad80cfdb558b32f533432724fe94e0c4ab770a261a106cd3897e67a0",
+    "inputs/math-design/examples/illustration.md": "474f23d826b609459ddf0d276d395652afb8fe1dbb0e7042966ba11043927890",
+    "inputs/math-design/examples/intent.md": "d6dd97ef9576aeeb292bd0f49aed2e295b3c10d90833ba16876374dad21fdadc",
+    "inputs/math-design/examples/interaction.md": "8a62f46f3657b7ededc5c41dc90877b863f908452cdfb8e0c9579d7bdbbe4288",
+    "inputs/math-design/examples/layout.md": "93f6c62c209a569ef9ea7e876812f23d7de191e9a6d1b31333a8f8622f592f85",
+    "inputs/math-design/references/construction.md": "0054e4ca1a1298901ed6a55756ab0996a8a85122d7b583e0c2096bf973d315cf",
+    "inputs/math-design/references/coordinates.md": "9fdc3ec9e0841d0eb451794ad4f21e1768b92166bbc22b0ba7c5047a00f13fe9",
+    "inputs/math-design/references/curves.md": "4d4e981e7ab2b4492b4f970e12add4c4bd4cd47c832c965f48958e822cbf5c5a",
+    "inputs/math-design/references/dynamics.md": "fe4eae51f7b10a5050f01ab14599ca0bd8ef95881727714919598ae2132f8ba8",
+    "inputs/math-design/references/expression.md": "9661f2788912b118050160738049a4ec7a88e21f61a688ca9ee5e7c1bf0bc328",
+    "inputs/math-design/references/fields.md": "7ad41455a7052875230e79234534ca0c7c51fed4369fca61aebe678a90bcdf28",
+    "inputs/math-design/references/graph.md": "364618ac18c08a5fb1ea0e37d104d803af2e97dbdb5d174a5a8977b5e5c9ef48",
+    "inputs/math-design/references/index.md": "34fac1a884b3f62c821d92c9272396bdd6cd0fddc6c2787c6d1d0fdc13904c37",
+    "inputs/math-design/references/layout.md": "edee159a039ee140f37828bd450d4394e08ad204d6fcf0a614d7a40bda2d3c25",
+    "inputs/math-design/references/recursion.md": "51711be822a38cd54bb68b75e562b556c2e4fffa9ec33c11f99989f2ccd27817",
+    "inputs/math-design/references/space.md": "1f17d04cc1d45173cd0957fdcff337464d262da32ab1755be45b8ad967565daa",
+    "inputs/math-design/references/symmetry.md": "0734b5594469946cb248a57573546bcd99e598e14983f3b66bb22c4822e8c384",
+    "inputs/math-design/references/verification.md": "9001137f7395cdb2b5e3a7ad27cfe1d906394f65661ef662b62349378f1ae844",
+    "inputs/math-design/scripts/expression.cjs": "6aff25fc12c5a5d29c04971b4ed4852225665d2ecd5575e5ad71193f3da7d7dd",
+    "inputs/math-design/scripts/geometry.cjs": "2e991961900407b4714d84730c3b88ee3487d33492069879a6217000d2ffe494",
+    "inputs/math-design/scripts/plot.cjs": "7851ba57a7ccaf9f15cec936111b588e2b652c0a43fb9087ddb8a46a2d98d010"
+  },
+  "features": {
+    "apps": false,
+    "plugins": false,
+    "hooks": false,
+    "shell_tool": false,
+    "unified_exec": false,
+    "view_image": false,
+    "multi_agent": false,
+    "memories": false,
+    "image_generation": false,
+    "in_app_browser": false,
+    "skill_mcp_dependency_install": false,
+    "skip_host_skill_discovery": true
+  },
+  "dynamicTools": [
+    {
+      "name": "lab_file",
+      "description": "Virtual files only. action: list, read, write (replace file), append, replace (replace unique exact old string with content). UTF-8. inputs/ is read only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lab_preview",
+      "description": "Open virtual HTML or SVG in a fresh browser. Optional script runs in the page before capture. Return screenshot and optional script result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "script": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "cli": "codex-cli 0.178.0-alpha.5",
+  "os": [
+    "win32",
+    "10.0.26300",
+    "x64"
+  ],
+  "node": "v20.19.4",
+  "runner": {
+    "session": "902087fa6030fd13cd6ecb751188aedf1207bc7507138e8311e246445d4a1f91",
+    "experiment": "8a4768fce2bb50913c00f4fe1f7b2965d68935dbb647b41e7f44aa4de76e6ffd"
+  },
+  "rules": {
+    "retries": 0,
+    "selection": "all",
+    "review": [
+      "brief",
+      "draft",
+      "construction",
+      "check",
+      "delivery"
+    ],
+    "tolerance": "1 CSS px or 1% movement, whichever larger",
+    "intervention": "Predict on sealed files before applying one change. Measure rendered movement, preserved landmarks and restoration. No invented dependencies."
+  }
+}

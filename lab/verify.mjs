@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {verify,read,walk} from './archive.mjs';
 import {hash} from './session.mjs';
+if(!process.argv.includes('--pair'))verify('archive/interrupted');
 const roots=process.argv.includes('--pair')?['archive/md-001']:['archive/md-001','archive/site-001'];
 for(const dir of roots){
  verify(dir);

@@ -1,0 +1,26 @@
+{
+  "ms": 2524,
+  "type": "session",
+  "model": "gpt-6.3-astra",
+  "provider": "openai",
+  "instructionSources": [],
+  "thread": "58b3797408c49b0261746c63a4cec5374ba62750ba7e5eda66e35f49e1c788f2",
+  "browser": "145.0.7632.6",
+  "status": "completed",
+  "elapsedMs": 395301,
+  "tools": 22,
+  "usage": {
+    "totalTokens": 560045,
+    "inputTokens": 548555,
+    "cachedInputTokens": 501787,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 11490,
+    "reasoningOutputTokens": 1827
+  },
+  "jobSha256": "5f3f9d93f43ff5d449c492b91a0264ce53b8dafb245d7fee07070914081bd66e",
+  "commonSha256": "e3307c88ddc9c6365e660700274b2bafe6cdbd3ef4c607588d43581489a441be",
+  "extra": null,
+  "outputs": {
+    "index.html": "14c12a4cf28af2e33bed4eea775b9488a6fd8f78862cd05f9fd4f48a5c513eb1"
+  }
+}

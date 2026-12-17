@@ -15,7 +15,10 @@
     "start": "node lab/serve.mjs",
     "check": "node lab/check.mjs",
     "verify": "node lab/verify.mjs",
-    "measure": "node lab/measure.mjs"
+    "measure": "node lab/geometry.mjs",
+    "check:secondary": "node lab/measure.mjs",
+    "verify:pair": "node lab/verify.mjs --pair",
+    "live": "node lab/live.mjs"
   },
   "private": true
 }

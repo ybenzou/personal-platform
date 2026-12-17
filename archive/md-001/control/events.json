@@ -1,0 +1,567 @@
+[
+  {
+    "ms": 495,
+    "type": "preflight",
+    "enabled": []
+  },
+  {
+    "ms": 2524,
+    "type": "session",
+    "model": "gpt-6.3-astra",
+    "provider": "openai",
+    "instructionSources": [],
+    "thread": "58b3797408c49b0261746c63a4cec5374ba62750ba7e5eda66e35f49e1c788f2",
+    "browser": "145.0.7632.6"
+  },
+  {
+    "ms": 7714,
+    "type": "message",
+    "text": "我会先查看工作区，再用可编辑的矢量图绘制蝴蝶，并在电脑和手机尺寸下检查效果。"
+  },
+  {
+    "ms": 7889,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "list"
+    },
+    "response": "",
+    "success": true
+  },
+  {
+    "ms": 7892,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 7957,
+      "inputTokens": 7899,
+      "cachedInputTokens": 0,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 58,
+      "reasoningOutputTokens": 0
+    }
+  },
+  {
+    "ms": 21150,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 16156,
+      "inputTokens": 15879,
+      "cachedInputTokens": 7896,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 277,
+      "reasoningOutputTokens": 196
+    }
+  },
+  {
+    "ms": 31516,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "list"
+    },
+    "response": "",
+    "success": true
+  },
+  {
+    "ms": 31560,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 24615,
+      "inputTokens": 24157,
+      "cachedInputTokens": 15873,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 458,
+      "reasoningOutputTokens": 354
+    }
+  },
+  {
+    "ms": 66218,
+    "type": "message",
+    "text": "工作区是空的。我会画一只展翅的凤蝶，用蓝绿渐变表现翅面的光泽，深色翅缘衬出浅色斑纹，后翅点缀橙红色眼斑。绘图源码会直接放进 `index.html`，方便离线打开和修改。"
+  },
+  {
+    "ms": 114589,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(97vw,127vh);width:min(97vw,127svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#09bde2'],[.67,'#51f4e4'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 56 Q46 95 77 131 Q95 160 116 167 Q170 199 213 185\n  Q243 183 276 159 Q306 145 327 112 Q359 85 364 51 Q382 20 368 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  c.restore()\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#009bd0'],[.47,'#16d5cd'],[.59,'#86f9d9'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69\n  Q200 45 228 21 Q260 13 282 -10 Q320 -24 330 -52 Q365 -77 363 -109\n  Q372 -136 343 -157 Q347 -190 384 -232 L436 -282 Q251 -259 12 -17Z`,ink);\n  c.restore()\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "53a92c3bb63c17602497eb816e227d4044b66c9d2c608fc18a85aa3744ecca3d",
+    "response": "index.html 3983",
+    "success": true
+  },
+  {
+    "ms": 115228,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1000,
+      "height": 760,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "3540c96a82ff5d546746f27783de00215e8dd2dabbeb242ee4dcf392297b61a5.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 115243,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 35568,
+      "inputTokens": 32639,
+      "cachedInputTokens": 24148,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 2929,
+      "reasoningOutputTokens": 987
+    }
+  },
+  {
+    "ms": 119339,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1000,
+      "height": 760,
+      "path": "index.html"
+    },
+    "snapshot": "3540c96a82ff5d546746f27783de00215e8dd2dabbeb242ee4dcf392297b61a5.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 119430,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 46591,
+      "inputTokens": 43615,
+      "cachedInputTokens": 32627,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 2976,
+      "reasoningOutputTokens": 987
+    }
+  },
+  {
+    "ms": 123061,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1000,
+      "height": 760,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "3540c96a82ff5d546746f27783de00215e8dd2dabbeb242ee4dcf392297b61a5.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 123083,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 72525,
+      "inputTokens": 69486,
+      "cachedInputTokens": 43600,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 3039,
+      "reasoningOutputTokens": 987
+    }
+  },
+  {
+    "ms": 135835,
+    "type": "message",
+    "text": "第一版轮廓已经在浏览器里看过了，前翅和燕尾都完整入画。接下来我会沿翅脉安排斑纹，细化前后翅交叠处的明暗。"
+  },
+  {
+    "ms": 153314,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(97vw,127vh);width:min(97vw,127svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e10',w*5);paint(d,'#0313391a',w*2.8);paint(d,'#071a3573',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff78f',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -127 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#09bde2'],[.67,'#51f4e4'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 56 Q46 95 77 131 Q95 160 116 167 Q170 199 213 185\n  Q243 183 276 159 Q306 145 327 112 Q359 85 364 51 Q382 20 368 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  backVeins();\n  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#009bd0'],[.47,'#16d5cd'],[.59,'#86f9d9'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69\n  Q200 45 228 21 Q260 13 282 -10 Q320 -24 330 -52 Q365 -77 363 -109\n  Q372 -136 343 -157 Q347 -190 384 -232 L436 -282 Q251 -259 12 -17Z`,ink);\n  frontVeins();\n  c.restore();paint(upper,ink,4)\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "cc344189a820ebf8da58c0451c0cb7fbda326d9eb24a0b2a9113a6e1d04c424c",
+    "response": "index.html 5250",
+    "success": true
+  },
+  {
+    "ms": 153971,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1176,
+      "height": 900,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "1cd66537e64b12e06a9bb5851e5b8121769eec0f0c04329dfca9676367402b09.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 154006,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 100384,
+      "inputTokens": 96373,
+      "cachedInputTokens": 69468,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 4011,
+      "reasoningOutputTokens": 1217
+    }
+  },
+  {
+    "ms": 212028,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(97vw,127vh);width:min(97vw,127svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e10',w*5);paint(d,'#0313391a',w*2.8);paint(d,'#071a3573',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -127 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\n// 前翅斑列及前缘\nfunction foreSpots(){\n  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9'),fire=line(424,-216,442,-164,'#ffcf63','#ff7134');\n  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -294 200 -199 61 -70',gold);\n  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');\n  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');\n  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');\n  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');\n  // 象牙色斜带\n  paint('M346 -196 Q378 -230 426 -247 Q455 -256 444 -238 C431 -219 395 -220 346 -196',pale);\n  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);\n  paint('M373 -121 Q379 -144 366 -147 Q403 -150 401 -135 Q397 -119 373 -121',pale);\n  drop(371,-82,12,7,0,pale);drop(339,-34,10,6,10,pale);\n  drop(296,2,8,4,17,pale);drop(244,30,7,3.5,13,pale);\n  // 翅端\n  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],\n    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],\n    [435,-169,4,3],[419,-116,4,3],[390,-67,4.5,3,12],[350,-18,3.6,2.5,15],[298,17,3,2,12]],cream);\n  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[421,-128,16,7,-36],[389,-75,16,7,-27],[354,-30,15,6,-13],[307,8,12,4,-9],[259,34,8,3,0]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))\n    })\n  }\n  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 M460 -206 Q463 -195 471 -197 Q468 -213 460 -206',cream);\n  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],\n    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');\n}\n// 眼状斑纹\nfunction eye(x,y,size,angle){\n  transform(x,y,angle,()=>{\n    c.scale(size,size);\n    oval(0,0,1.18,1.12,0,deep);\n    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));\n    oval(-.04,-.15,.8,.78,0,deep);\n    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);\n    paint('M-.61 .02 Q.1 .63 .62 -.19 C.54 .48 -.34 .72 -.61 .02',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));\n    oval(-.31,-.44,.22,.09,-34,cream);\n    oval(-.04,-.54,.065,.05,0,cream);\n    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');\n  })\n}\nfunction hindSpots(){\n  eye(258,178,31,-28);eye(164,207,26,-22);eye(319,130,18,-46);eye(99,181,14,-5);\n  drop(362,76,16,10,1,gold);drop(377,24,12,7,-9,gold);\n  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));\n  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);\n  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[308,184,23,7,-50],[227,223,20,7,-26],[167,246,24,7,-10],[113,222,19,6,24],[68,192,14,5,48]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));\n      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)\n    })\n  }\n  dots([[362,30,4],[375,95,3],[347,111,3.4],[330,155,4.3],[326,160,2],[274,208,3],[245,213,4],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#09bde2'],[.67,'#51f4e4'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 56 Q46 95 77 131 Q95 160 116 167 Q170 199 213 185\n  Q243 183 276 159 Q306 145 327 112 Q359 85 364 51 Q382 20 368 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  backVeins();hindSpots();\n  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#009bd0'],[.47,'#16d5cd'],[.59,'#86f9d9'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69\n  Q200 45 228 21 Q260 13 282 -10 Q320 -24 330 -52 Q365 -77 363 -109\n  Q372 -136 343 -157 Q347 -190 384 -232 L436 -282 Q251 -259 12 -17Z`,ink);\n  frontVeins();foreSpots();\n  c.restore();paint(upper,ink,4)\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "35658c6b1416b433be3ada1dfe19b9fef6587610c7201c318abd6968f0c859fc",
+    "response": "index.html 8550",
+    "success": true
+  },
+  {
+    "ms": 212763,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1176,
+      "height": 900,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "3b2fd0ac4257250f9d7ba762d7372238f12a36e4dd47bf1f7d4e6303be942ac4.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 212801,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 131254,
+      "inputTokens": 125551,
+      "cachedInputTokens": 96352,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 5703,
+      "reasoningOutputTokens": 1273
+    }
+  },
+  {
+    "ms": 220767,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 162695,
+      "inputTokens": 156900,
+      "cachedInputTokens": 125527,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 5795,
+      "reasoningOutputTokens": 1346
+    }
+  },
+  {
+    "ms": 224273,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 194199,
+      "inputTokens": 188366,
+      "cachedInputTokens": 156873,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 5833,
+      "reasoningOutputTokens": 1362
+    }
+  },
+  {
+    "ms": 227869,
+    "type": "message",
+    "text": "预览里有几处浅色斑点碰到了橙色月牙，缩小后容易连成一块。我会调整它们的间距，并给翅面加上顺着翅脉生长的细纹。"
+  },
+  {
+    "ms": 264104,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(97vw,127vh);width:min(97vw,127svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e10',w*5);paint(d,'#0313391a',w*2.8);paint(d,'#071a3573',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -127 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\n// 前翅斑列及前缘\nfunction foreSpots(){\n  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9'),fire=line(424,-216,442,-164,'#ffcf63','#ff7134');\n  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -294 200 -199 61 -70',gold);\n  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');\n  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');\n  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');\n  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');\n  // 象牙色斜带\n  paint('M364 -203 Q392 -229 426 -247 Q455 -256 444 -238 C431 -219 408 -224 364 -203',pale);\n  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);\n  paint('M379 -121 Q381 -140 370 -144 Q407 -148 404 -134 Q403 -119 379 -121',pale);\n  drop(368,-79,11,6,0,pale);drop(334,-33,8,5,10,pale);\n  drop(290,1,6,3.5,17,pale);drop(235,31,6,3,13,pale);\n  // 翅端\n  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],\n    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],\n    [434,-165,3,2],[415,-110,3,2],[389,-58,3.5,2.2,12],[349,-13,3.6,2.5,15],[295,18,2.6,2,12]],cream);\n  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[424,-128,15,7,-36],[393,-75,15,7,-27],[359,-30,13,6,-13],[312,9,11,4,-9],[260,36,7,3,0]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))\n    })\n  }\n  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 ',cream);\n  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],\n    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');\n}\n// 眼状斑纹\nfunction eye(x,y,size,angle){\n  transform(x,y,angle,()=>{\n    c.scale(size,size);\n    oval(0,0,1.18,1.12,0,deep);\n    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));\n    oval(-.04,-.15,.8,.78,0,deep);\n    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);\n    paint('M-.61 .02 Q.1 .63 .62 -.19 C.54 .48 -.34 .72 -.61 .02',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));\n    oval(-.31,-.44,.22,.09,-34,cream);\n    oval(-.04,-.54,.065,.05,0,cream);\n    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');\n  })\n}\nfunction hindSpots(){\n  eye(254,172,34,-28);eye(162,203,25,-22);eye(316,128,21,-46);eye(100,177,15,-5);\n  drop(356,75,14,9,1,gold);drop(368,24,10,6,-9,gold);\n  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));\n  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);\n  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[306,183,20,6,-50],[218,229,16,5,-26],[166,246,19,6,-10],[112,222,16,6,24],[68,192,14,5,48]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));\n      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)\n    })\n  }\n  dots([[385,28,3],[375,95,3],[347,111,3.4],[327,151,3.3],[323,156,1.6],[280,208,2],[240,215,2.8],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#09bde2'],[.67,'#51f4e4'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 56 Q46 95 77 131 Q95 160 116 167 Q170 199 213 185\n  Q243 183 276 159 Q306 145 327 112 Q359 85 364 51 Q382 20 368 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  backVeins();hindSpots();\n  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#009bd0'],[.47,'#16d5cd'],[.59,'#86f9d9'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69 16 4\n  Q157 59 200 35 Q215 27 180 15 Q287 16 237 -15 Q344 -29 297 -55 Q376 -62 327 -110\n  Q385 -115 336 -151 Q362 -191 384 -232 L436 -282 Q251 -259 12 -17Z`,ink);\n  frontVeins();foreSpots();\n  c.restore();paint(upper,ink,4)\n}\n// 触角、腹节、胸部绒毛和复眼\nfunction body(){\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    paint('M6 -47 Q70 -201 145 -249 Q72 -201 12 -46',deep);\n    paint('M10 -46 Q72 -201 145 -249',deep,1.9);\n    paint('M109 -221 C125 -235 145 -263 152 -254 C158 -246 128 -238 109 -221',ink);\n    oval(146,-251,4.7,2.1,-31,gold);\n    c.restore()\n  }\n  const abdomen='M-13 12 C-18 52 -13 132 -4 149 Q0 156 4 149 C13 132 18 52 13 12Z';\n  paint(abdomen,deep);clip(abdomen);\n  for(let i=7;i>=0;i--){\n    let y=23+i*16,a=15-i*i*.11;\n    oval(0,y,a,19,0,'#85623d');\n    oval(0,y-1.6,a,19,0,line(-a,0,a,0,deep,'#15344a','#234f5c',ink,deep));\n    oval(-a*.79,y+5,1.6,5,-7,cream);\n    oval(a*.79,y+5,1.6,5,7,'#f0b551')\n  }\n  c.restore();\n  oval(0,-46,15,15,0,deep);\n  oval(0,-7,21,45,0,glow(-7,-19,34,'#316373','#112737',deep));\n  for(let i=0;i<1650;i++){\n    let t=r(0,tau),u=Math.sqrt(rand()),x=20*u*Math.cos(t),y=-6+39*u*Math.sin(t);\n    const shade=rand()<.53?'#0209159c':rand()<.89?'#4695ab69':'#ffda8d99';\n    const p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x*1.19,y+2,x*1.18+r(-2,2),y+r(3,11));paint(p,shade,r(.25,.95))\n  }\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    oval(11,-48,6.4,10,-19,deep);oval(12,-50,5,7,-21,'#273241');\n    oval(12,-52,1.5,3,-22,cream);\n    paint('M3 -32 Q13 -49 20 -26 Q12 -34 3 -32',cream);\n    paint('M13 -24 Q23 -7 11 19 Q18 -7 13 -24',gold);\n    dots([[6,-55,2],[9,-25,2.7],[9,-18,1.5],[17,-18,1.2],[13,21,2]],mint);\n    c.restore()\n  }\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n  body();\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "9e75cb2eca84c67c26f035a4826582a0488aca70825820ef5370066d71007bc9",
+    "response": "index.html 10022",
+    "success": true
+  },
+  {
+    "ms": 264827,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1200,
+      "height": 900,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "e02a4748cb3778e795437c05a03fd8e3f41ab50a8419d3fe842d491b53020927.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 264872,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 228190,
+      "inputTokens": 220639,
+      "cachedInputTokens": 188336,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 7551,
+      "reasoningOutputTokens": 1371
+    }
+  },
+  {
+    "ms": 272454,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 263642,
+      "inputTokens": 255984,
+      "cachedInputTokens": 220606,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 7658,
+      "reasoningOutputTokens": 1453
+    }
+  },
+  {
+    "ms": 311177,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(97vw,127vh);width:min(97vw,127svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e0a',w*5);paint(d,'#03133914',w*2.8);paint(d,'#071a3557',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -127 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\n// 前翅斑列及前缘\nfunction foreSpots(){\n  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9'),fire=line(424,-216,442,-164,'#ffcf63','#ff7134');\n  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -294 200 -199 61 -70',gold);\n  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');\n  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');\n  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');\n  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');\n  // 象牙色斜带\n  paint('M379 -209 Q392 -229 426 -247 Q455 -256 444 -238 C431 -219 408 -224 379 -209',pale);\n  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);\n  paint('M379 -121 Q381 -140 370 -144 Q407 -148 404 -134 Q403 -119 379 -121',pale);\n  drop(368,-79,11,6,0,pale);drop(334,-33,8,5,10,pale);\n  drop(290,1,6,3.5,17,pale);drop(235,31,6,3,13,pale);\n  // 翅端\n  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],\n    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],\n    [434,-165,3,2],[415,-110,3,2],[389,-58,3.5,2.2,12],[349,-13,3.6,2.5,15],[295,18,2.6,2,12]],cream);\n  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[424,-128,15,7,-36],[393,-75,15,7,-27],[359,-30,13,6,-13],[312,9,11,4,-9],[260,36,7,3,0]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))\n    })\n  }\n  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 ',cream);\n  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],\n    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');\n}\n// 眼状斑纹\nfunction eye(x,y,size,angle){\n  transform(x,y,angle,()=>{\n    c.scale(size,size);\n    oval(0,0,1.18,1.12,0,deep);\n    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));\n    oval(-.04,-.15,.8,.78,0,deep);\n    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);\n    paint('M-.61 .02 Q.1 .63 .62 -.19 C.54 .48 -.34 .72 -.61 .02',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));\n    oval(-.31,-.44,.22,.09,-34,cream);\n    oval(-.04,-.54,.065,.05,0,cream);\n    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');\n  })\n}\nfunction hindSpots(){\n  eye(254,172,34,-28);eye(162,203,25,-22);eye(316,128,21,-46);eye(100,177,15,-5);\n  drop(356,75,14,9,1,gold);drop(368,24,10,6,-9,gold);\n  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));\n  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);\n  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[306,183,20,6,-50],[218,229,16,5,-26],[166,246,19,6,-10],[112,222,16,6,24],[68,192,14,5,48]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));\n      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)\n    })\n  }\n  dots([[385,28,3],[375,95,3],[347,111,3.4],[327,151,3.3],[323,156,1.6],[280,208,2],[240,215,2.8],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#058ad1'],[.67,'#3fdfec'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 56 Q46 95 82 119 Q121 152 116 164 Q122 182 163 173 Q194 194 213 180\n  Q243 183 276 159 Q306 145 327 112 Q344 85 340 51 Q356 20 350 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  fibers(false);backVeins();hindSpots();\n  powder([[365,64,37,14,104,72],[343,116,22,11,-44,38],[305,168,24,15,-43,53],[245,210,48,14,-23,72],[187,225,30,10,-20,42],[112,202,35,11,18,59],[66,147,54,9,66,58],[247,267,38,9,76,29]]);\n  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#0078b6'],[.47,'#05c8c7'],[.59,'#96f6c9'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69 16 4\n  Q157 59 200 35 Q215 27 180 15 Q287 16 237 -15 Q344 -29 297 -55 Q376 -62 327 -110\n  Q385 -115 329 -151 Q352 -191 367 -229 L430 -282 Q251 -259 12 -17Z`,ink);\n  fibers(true);frontVeins();foreSpots();\n  powder([[459,-263,43,17,-42,85],[432,-181,23,10,-73,54],[389,-112,34,12,2,50],[364,-61,24,15,0,40],[315,-20,27,10,0,43],[273,12,32,10,12,40],[218,36,27,6,-5,41],[303,-195,65,6,-30,60],[84,-60,90,13,-34,78]]);\n  c.restore();paint(upper,ink,4)\n}\n// 触角、腹节、胸部绒毛和复眼\nfunction body(){\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    paint('M6 -47 Q70 -201 145 -249 Q72 -201 12 -46',deep);\n    paint('M10 -46 Q72 -201 145 -249',deep,1.9);\n    paint('M109 -221 C125 -235 145 -263 152 -254 C158 -246 128 -238 109 -221',ink);\n    oval(146,-251,4.7,2.1,-31,gold);\n    c.restore()\n  }\n  const abdomen='M-13 12 C-18 52 -13 132 -4 149 Q0 156 4 149 C13 132 18 52 13 12Z';\n  paint(abdomen,deep);clip(abdomen);\n  for(let i=7;i>=0;i--){\n    let y=23+i*16,a=15-i*i*.11;\n    oval(0,y,a,19,0,'#85623d');\n    oval(0,y-1.6,a,19,0,line(-a,0,a,0,deep,'#15344a','#234f5c',ink,deep));\n    oval(-a*.79,y+5,1.6,5,-7,cream);\n    oval(a*.79,y+5,1.6,5,7,'#f0b551')\n  }\n  c.restore();\n  oval(0,-46,15,15,0,deep);\n  oval(0,-7,21,45,0,glow(-7,-19,34,'#316373','#112737',deep));\n  for(let i=0;i<1650;i++){\n    let t=r(0,tau),u=Math.sqrt(rand()),x=20*u*Math.cos(t),y=-6+39*u*Math.sin(t);\n    const shade=rand()<.53?'#0209159c':rand()<.89?'#4695ab69':'#ffda8d99';\n    const p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x*1.19,y+2,x*1.18+r(-2,2),y+r(3,11));paint(p,shade,r(.25,.95))\n  }\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    oval(11,-48,6.4,10,-19,deep);oval(12,-50,5,7,-21,'#273241');\n    oval(12,-52,1.5,3,-22,cream);\n    paint('M3 -32 Q13 -49 20 -26 Q12 -34 3 -32',cream);\n    paint('M13 -24 Q23 -7 11 19 Q18 -7 13 -24',gold);\n    dots([[6,-55,2],[9,-25,2.7],[9,-18,1.5],[17,-18,1.2],[13,21,2]],mint);\n    c.restore()\n  }\n}\n// 微小鳞片的方向随翅面展开\nfunction fibers(front){\n  const colors=['#c8fff529','#05122f35','#010c2245','#efffdc28','#21ffff33','#061a3a2b'];\n  for(let i=0;i<9600;i++){\n    let x=r(16,front?480:396), y=r(front?-317:0,front?60:260);\n    let dir=Math.atan2(y+(front?10:0),x-10) + (front?.00052*x:-.00042*x)+r(-.05,.05);\n    const l=r(2,34)*rand(),dx=l*Math.cos(dir),dy=l*Math.sin(dir);\n    const p=new Path2D();p.moveTo(x,y);p.lineTo(x+dx,y+dy);\n    paint(p,colors[i%6],r(.3,1.25))\n  }\n}\nfunction powder(groups){\n  for(let [x,y,a,b,angle,num] of groups){\n    transform(x,y,angle,()=>{\n      for(let i=0;i<num;i++){\n        let t=r(0,tau),d=rand()**.76,rad=.21+rand()**4*1.32;\n        oval(a*d*Math.cos(t),b*d*Math.sin(t),rad*1.25,rad,0,['#fff0a59e','#a8eeeccc','#3bbce9af','#ffbf5eac','#fffcced6'][i%5])\n      }\n    })\n  }\n}\n// 让细小的色粉轻微越过色块边缘\nfunction grain(){\n  const w=canvas.width,h=canvas.height;\n  const img=c.getImageData(0,0,w,h),p=img.data;\n  const source=new Uint32Array(p.buffer.slice(0)),dest=new Uint32Array(p.buffer);\n  const fields=[4,13,41,122].map(n=>{\n    const step=Math.ceil(w/n)+2,arr=new Float32Array(step*(Math.ceil(h/n)+2));\n    for(let i=0;i<arr.length;i++)arr[i]=rand()-.5;\n    return (x,y)=>{\n      const a=x/n,b=y/n,k=(b|0)*step+(a|0),u=a-(a|0),v=b-(b|0);\n      return (arr[k]*(1-u)+arr[k+1]*u)*(1-v)+(arr[k+step]*(1-u)+arr[k+step+1]*u)*v\n    }\n  })\n  const [s,m,l,xl]=fields;\n  for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){\n    if(!source[i])continue;\n    const small=s(x,y),med=m(x,y),large=l(x,y),wash=xl(x,y);\n    if(source[i+10] && source[i-10] && source[i+w*10] && source[i-w*10]){\n      const dx=Math.round((rand()-.5)*4+med*4),dy=Math.round((rand()-.5)*4+small*3);\n      dest[i]=source[i+dx+w*dy]\n    }\n    const j=i*4,lum=p[j+1],amount=.52+lum*.0029;\n    const grit=(rand()+rand()-1)*44 +small*51+med*25+large*21+wash*30;\n    const delta=grit*amount;\n    p[j]+=delta+wash*18;\n    p[j+1]+=delta;\n    p[j+2]+=delta-large*25;\n  }\n  c.putImageData(img,0,0)\n}\nfunction paper(){\n  const el=document.querySelector('#paper'),q=el.getContext('2d');\n  el.width=innerWidth;el.height=innerHeight;\n  const img=q.createImageData(el.width,el.height),a=img.data;\n  for(let i=0;i<a.length;i+=4){\n    a[i]=78;a[i+1]=56;a[i+2]=30;a[i+3]=rand()**3*15\n  }\n  q.putImageData(img,0,0)\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n  body();grain();paper();\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "4a02376e005eacc0e93ea4575971a5fe00a56b90d61e36766981e5c4b3c67628",
+    "response": "index.html 12775",
+    "success": true
+  },
+  {
+    "ms": 312680,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1240,
+      "height": 920,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "df88962180cbbe828864b7f34f29bf34d3d2510eb6de3466d328762839b2f47b.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 312804,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 301416,
+      "inputTokens": 292227,
+      "cachedInputTokens": 255948,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 9189,
+      "reasoningOutputTokens": 1508
+    }
+  },
+  {
+    "ms": 323886,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 390,
+      "height": 844,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "2d66ded4e40db89e90b372e3146f2cf404b48fbe399186840bb7b0fbdff69a6b.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 323920,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 340717,
+      "inputTokens": 331390,
+      "cachedInputTokens": 292188,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 9327,
+      "reasoningOutputTokens": 1621
+    }
+  },
+  {
+    "ms": 330830,
+    "type": "message",
+    "text": "电脑和手机竖屏预览中，触角、翅尖和燕尾都能完整显示。手机上看，颗粒感稍微盖住了细翅脉。我会减轻纹理，再检查横屏效果。"
+  },
+  {
+    "ms": 359328,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(99vw,129vh);width:min(99vw,129svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color,curve=0){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e0a',w*5);paint(d,'#03133914',w*2.8);paint(d,'#071a3557',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -129 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\n// 前翅斑列及前缘\nfunction foreSpots(){\n  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9'),fire=line(424,-216,442,-164,'#ffcf63','#ff7134');\n  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -294 200 -199 61 -70',gold);\n  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');\n  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');\n  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');\n  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');\n  // 象牙色斜带\n  paint('M382 -211 Q392 -229 426 -247 Q455 -256 444 -238 C431 -219 408 -224 379 -209',pale);\n  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);\n  paint('M379 -121 Q381 -140 370 -144 Q407 -148 404 -134 Q403 -119 379 -121',pale);\n  drop(368,-79,11,6,0,pale);drop(334,-33,8,5,10,pale);\n  drop(290,1,6,3.5,17,pale);drop(235,31,6,3,13,pale);\n  // 翅端\n  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],\n    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],\n    [434,-165,3,2],[415,-110,3,2],[389,-58,3.5,2.2,12],[349,-13,3.6,2.5,15],[295,18,2.6,2,12]],cream);\n  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[424,-128,15,7,-36],[393,-75,15,7,-27],[359,-30,13,6,-13],[312,9,11,4,-9],[260,36,7,3,0]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))\n    })\n  }\n  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 ',cream);\n  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],\n    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');\n}\n// 眼状斑纹\nfunction eye(x,y,size,angle){\n  transform(x,y,angle,()=>{\n    c.scale(size,size);\n    oval(0,0,1.18,1.12,0,deep);\n    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));\n    oval(-.04,-.15,.8,.78,0,deep);\n    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);\n    paint('M-.45 .16 Q.07 .54 .69 -.3 C.64 .29 .14 .79 -.45 .16',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));\n    oval(-.31,-.44,.22,.09,-34,cream);\n    oval(-.04,-.54,.065,.05,0,cream);\n    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');\n  })\n}\nfunction hindSpots(){\n  eye(254,172,34,-28);eye(162,203,25,-22);eye(316,128,21,-46);eye(100,177,15,-5);\n  eye(357,74,12,-64);drop(368,24,10,6,-9,gold);\n  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));\n  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);\n  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[306,183,20,6,-50],[218,229,16,5,-26],[166,246,19,6,-10],[112,222,16,6,24],[68,192,14,5,48]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));\n      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)\n    })\n  }\n  dots([[385,28,3],[375,95,3],[347,111,3.4],[327,151,3.3],[323,156,1.6],[280,208,2],[240,215,2.8],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);\n}\n// 沿着翅脉铺一层透光的青色\nfunction gleam(front){\n  const light=front?glow(265,-118,176,'#ffffbb8a','#73ffec65','#26ccf300'):glow(218,84,137,'#b8fff4ad','#32ffe73d','#25bcf600');\n  const streaks=front?[\n    'M20 -17 Q148 -126 219 -138 Q185 -104 74 -48 Q177 -90 222 -105 Q189 -67 20 -17',\n    'M94 -13 Q183 -51 288 -50 Q237 -52 119 -14',\n    'M106 -8 Q219 -21 261 -1 Q213 -17 106 -8',\n    'M207 -67 Q278 -97 331 -101 Q286 -103 207 -67',\n    'M224 -147 Q325 -180 335 -189 Q300 -166 224 -147',\n    'M63 6 Q158 19 199 25 Q161 22 63 6'\n  ]:[\n    'M32 29 Q112 82 190 80 Q149 120 32 29',\n    'M189 100 Q271 76 334 97 Q270 87 189 100',\n    'M164 115 Q232 98 293 115 Q265 103 164 115',\n    'M95 91 Q180 123 227 171 Q168 129 95 91',\n    'M85 101 Q129 143 142 176 Q121 147 85 101'\n  ];\n  for(let d of streaks)paint(d,light);\n  let arcs=front?[[321,-196,30,7,-34],[296,-152,34,12,-23],[315,-126,27,8,-14],[314,-83,31,17,-7],[258,-36,30,12,1],[210,-1,36,10,4],[172,29,22,6,5]]:\n    [[306,66,34,12,0],[289,109,32,9,7],[241,136,27,8,20],[171,148,24,7,39],[116,149,19,6,48]];\n  for(let [x,y,a,b,d] of arcs){\n    transform(x,y,d,()=>{\n      c.scale(a,b);\n      paint('M-1 0 Q.9 -1.7 1 0 Q.65 1.35 -1 0',line(-1,0,1,0,'#92ffe800','#e7ffcc54'))\n    })\n  }\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#118af8'],[.67,'#45eee0'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  paint(`M12 48 Q46 95 82 119 Q121 152 116 164 Q122 182 163 173 Q194 194 213 180\n  Q243 183 276 159 Q311 134 311 94 Q354 90 331 48 Q371 32 350 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  gleam(false);fibers(false);backVeins();hindSpots();\n  powder([[365,64,37,14,104,72],[343,116,22,11,-44,38],[305,168,24,15,-43,53],[245,210,48,14,-23,72],[187,225,30,10,-20,42],[112,202,35,11,18,59],[66,147,54,9,66,58],[247,267,38,9,76,29]]);\n  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#006cc2'],[.47,'#05d6c8'],[.59,'#a3ffd6'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69 16 4\n  Q157 59 200 35 Q215 27 180 15 Q287 16 237 -15 Q352 -33 281 -57 Q374 -54 323 -110\n  Q385 -119 302 -142 Q370 -168 329 -185 Q391 -221 367 -229 L430 -282 Q251 -259 12 -17Z`,ink);\n  gleam(true);fibers(true);frontVeins();foreSpots();\n  powder([[459,-263,43,17,-42,85],[432,-181,23,10,-73,54],[389,-112,34,12,2,50],[364,-61,24,15,0,40],[315,-20,27,10,0,43],[273,12,32,10,12,40],[218,36,27,6,-5,41],[303,-195,65,6,-30,60],[84,-60,90,13,-34,78]]);\n  c.restore();paint(upper,ink,4)\n}\n// 触角、腹节、胸部绒毛和复眼\nfunction body(){\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    paint('M6 -47 Q70 -201 145 -249 Q72 -201 10 -46',deep);\n    paint('M10 -46 Q72 -201 145 -249',deep,1.9);\n    paint('M109 -221 C125 -235 145 -263 152 -254 C158 -246 128 -238 109 -221',ink);\n    oval(146,-251,4.7,2.1,-31,gold);\n    c.restore()\n  }\n  const abdomen='M-13 12 C-18 52 -13 132 -4 149 Q0 156 4 149 C13 132 18 52 13 12Z';\n  paint(abdomen,deep);clip(abdomen);\n  for(let i=7;i>=0;i--){\n    let y=23+i*16,a=15-i*i*.11;\n    oval(0,y,a,19,0,'#85623d');\n    oval(0,y-1.6,a,19,0,line(-a,0,a,0,deep,'#15344a','#234f5c',ink,deep));\n    oval(-a*.79,y+5,1.6,5,-7,cream);\n    oval(a*.79,y+5,1.6,5,7,'#f0b551')\n  }\n  c.restore();\n  oval(0,-46,15,15,0,deep);\n  oval(0,-7,21,45,0,glow(-7,-19,34,'#316373','#112937',deep));\n  for(let i=0;i<1650;i++){\n    let t=r(0,tau),u=Math.sqrt(rand()),x=20*u*Math.cos(t),y=-6+39*u*Math.sin(t);\n    const shade=rand()<.53?'#0209159c':rand()<.89?'#4695ab69':'#ffda8d99';\n    const p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x*1.19,y+2,x*1.18+r(-2,2),y+r(3,11));paint(p,shade,r(.25,.95))\n  }\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    oval(11,-48,6.4,10,-19,deep);oval(12,-50,5,7,-21,'#273241');\n    oval(12,-52,1.5,3,-22,cream);\n    paint('M3 -32 Q13 -49 20 -26 Q12 -34 3 -32',cream);\n    paint('M13 -24 Q23 -7 11 19 Q18 -7 13 -24',gold);\n    dots([[6,-55,2],[9,-25,2.7],[9,-18,1.5],[17,-18,1.2],[13,21,2]],mint);\n    c.restore()\n  }\n}\n// 微小鳞片的方向随翅面展开\nfunction fibers(front){\n  const colors=['#c8fff529','#05122f35','#010c2245','#efffdc28','#21ffff33','#061a3a2b'];\n  for(let i=0;i<9600;i++){\n    let x=r(16,front?480:396), y=r(front?-317:0,front?60:260);\n    let dir=Math.atan2(y+(front?10:0),x-10) + (front?.00052*x:-.00042*x)+r(-.05,.05);\n    const l=r(2,34)*rand(),dx=l*Math.cos(dir),dy=l*Math.sin(dir);\n    const p=new Path2D();p.moveTo(x,y);p.lineTo(x+dx,y+dy);\n    paint(p,colors[i%6],r(.3,1.25))\n  }\n}\nfunction powder(groups){\n  for(let [x,y,a,b,angle,num] of groups){\n    transform(x,y,angle,()=>{\n      for(let i=0;i<num;i++){\n        let t=r(0,tau),d=rand()**.76,rad=.21+rand()**4*1.32;\n        oval(a*d*Math.cos(t),b*d*Math.sin(t),rad*1.25,rad,0,['#fff0a59e','#a8eeeccc','#3bbce9af','#ffbf5eac','#fffcced6'][i%5])\n      }\n    })\n  }\n}\n// 让细小的色粉轻微越过色块边缘\nfunction grain(){\n  const w=canvas.width,h=canvas.height;\n  const img=c.getImageData(0,0,w,h),p=img.data;\n  const source=new Uint32Array(p.buffer.slice(0)),dest=new Uint32Array(p.buffer);\n  const fields=[4,13,41,122].map(n=>{\n    const step=Math.ceil(w/n)+2,arr=new Float32Array(step*(Math.ceil(h/n)+2));\n    for(let i=0;i<arr.length;i++)arr[i]=rand()-.5;\n    return (x,y)=>{\n      const a=x/n,b=y/n,k=(b|0)*step+(a|0),u=a-(a|0),v=b-(b|0);\n      return (arr[k]*(1-u)+arr[k+1]*u)*(1-v)+(arr[k+step]*(1-u)+arr[k+step+1]*u)*v\n    }\n  })\n  const [s,m,l,xl]=fields;\n  for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){\n    if(!source[i])continue;\n    const small=s(x,y),med=m(x,y),large=l(x,y),wash=xl(x,y);\n    if(source[i+10] && source[i-10] && source[i+w*10] && source[i-w*10]){\n      const dx=Math.round((rand()-.5)*3+med*3),dy=Math.round((rand()-.5)*3+small*2);\n      dest[i]=source[i+dx+w*dy]\n    }\n    const j=i*4,lum=p[j+1],amount=.52+lum*.0029;\n    const grit=(rand()+rand()-1)*29 +small*35+med*22+large*17+wash*29;\n    const delta=grit*amount;\n    p[j]+=delta+wash*18;\n    p[j+1]+=delta;\n    p[j+2]+=delta-large*25;\n  }\n  c.putImageData(img,0,0)\n}\nfunction paper(){\n  const el=document.querySelector('#paper'),q=el.getContext('2d');\n  el.width=innerWidth;el.height=innerHeight;\n  const img=q.createImageData(el.width,el.height),a=img.data;\n  for(let i=0;i<a.length;i+=4){\n    a[i]=78;a[i+1]=56;a[i+2]=30;a[i+3]=rand()**3*10\n  }\n  q.putImageData(img,0,0)\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n  body();grain();paper();\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "ed3414f0d512fee17d9cddb301837b939591fd37b7eead8eb7c277215f130bea",
+    "response": "index.html 14039",
+    "success": true
+  },
+  {
+    "ms": 360971,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1340,
+      "height": 960,
+      "path": "index.html",
+      "script": ""
+    },
+    "snapshot": "1de3f1b3c1e5d382ef716c453d4fae7dbe026091487b11553bc0390609627ee9.png",
+    "response": "{\"result\":null,\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 361090,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 381772,
+      "inputTokens": 371144,
+      "cachedInputTokens": 331348,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 10628,
+      "reasoningOutputTokens": 1666
+    }
+  },
+  {
+    "ms": 368264,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 424453,
+      "inputTokens": 413743,
+      "cachedInputTokens": 371099,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 10710,
+      "reasoningOutputTokens": 1716
+    }
+  },
+  {
+    "ms": 382792,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "write",
+      "path": "index.html",
+      "content": "<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>潮汐 · 凤蝶</title>\n<style>\n*{box-sizing:border-box}\nhtml,body{margin:0;height:100%;overflow:hidden}\nbody{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}\n#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\n#butterfly{display:block;position:relative;width:min(99vw,129vh);width:min(99vw,129svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}\n@media print{#butterfly{width:96%;filter:none}}\n</style>\n</head>\n<body>\n<canvas id=\"paper\" aria-hidden=\"true\"></canvas>\n<canvas id=\"butterfly\" width=\"3420\" height=\"2400\" role=\"img\" aria-label=\"一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。\"></canvas>\n<script>\n'use strict';\n// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。\nconst canvas=document.querySelector('#butterfly');\nif(Math.max(innerWidth,innerHeight)<960){\n  canvas.width=2280;\n  canvas.height=1600;\n}\nconst c=canvas.getContext('2d');\nconst scale=canvas.width/1140, pi=Math.PI, tau=2*pi;\nlet seed=7529;\nfunction rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}\nconst r=(a,b)=>a+(b-a)*rand();\nconst ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';\nfunction paint(d,color,width=0){\n  const p=typeof d==='string'?new Path2D(d):d;\n  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}\n  else{c.fillStyle=color;c.fill(p)}\n}\nfunction oval(x,y,a,b,deg,color,w=0){\n  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)\n}\nfunction stops(g,colors){\n  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g\n}\nconst line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);\nconst glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);\nconst clip=d=>{c.save();c.clip(new Path2D(d))};\nfunction transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}\nfunction drop(x,y,l,w,deg,color){\n  transform(x,y,deg,()=>{\n    c.scale(l,w);\n    paint(`M-1 0 Q-.65 -.6 .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)\n  })\n}\nfunction dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}\nconst upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265\n Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145\n Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29\n Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46\n C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;\nconst lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47\n C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159\n Q365 166 359 166 Q330 170 316 210 Q314 216 307 215\n C265 210 247 251 280 329 C293 368 271 383 252 351\n C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245\n Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;\n// 翅面色带\n// 翅脉。每一条都由阴影、深色主线和细亮边构成。\nfunction veins(paths){\n  for(let [d,w=4] of paths){\n    paint(d,'#07122e0a',w*5);paint(d,'#03133914',w*2.8);paint(d,'#071a3557',w*1.4);\n    paint(d,ink,w);\n    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()\n  }\n}\nfunction frontVeins(){\n  veins([\n  ['M11 -8 C128 -146 346 -286 504 -310',5],\n  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],\n  ['M232 -147 C326 -174 366 -214 495 -218',4],\n  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],\n  ['M240 -104 C316 -132 318 -163 465 -151'],\n  ['M215 -67 C286 -102 343 -129 436 -90'],\n  ['M182 -45 Q289 -77 398 -33',4.5],\n  ['M98 -20 Q219 -34 345 10',4.8],\n  ['M12 -1 C142 29 203 0 279 45',5],\n  ['M148 -120 Q277 -202 363 -239',2.2]\n  ]);\n}\nfunction backVeins(){\n  veins([\n  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],\n  ['M200 74 Q323 42 406 47'],\n  ['M187 99 Q281 76 398 106'],\n  ['M164 115 Q254 118 367 163'],\n  ['M112 93 Q206 125 313 217'],\n  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],\n  ['M21 32 Q131 151 171 268',4.8],\n  ['M23 34 Q76 123 105 246',5]\n  ])\n}\n// 前翅斑列及前缘\nfunction foreSpots(){\n  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9');\n  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -298 200 -201 61 -70',gold);\n  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');\n  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');\n  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');\n  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');\n  // 象牙色斜带\n  paint('M382 -211 Q392 -229 426 -247 Q455 -256 444 -238 C431 -219 408 -224 379 -209',pale);\n  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);\n  paint('M379 -121 Q381 -140 370 -144 Q407 -148 404 -134 Q403 -119 379 -121',pale);\n  drop(368,-79,11,6,0,pale);drop(334,-33,8,5,10,pale);\n  drop(290,1,6,3.5,17,pale);drop(235,31,6,3,13,pale);\n  // 翅端\n  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],\n    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],\n    [434,-165,3,2],[415,-110,3,2],[389,-58,3.5,2.2,12],[349,-13,3.6,2.5,15],[295,18,2.6,2,12]],cream);\n  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[424,-128,15,7,-36],[393,-75,15,7,-27],[359,-30,13,6,-13],[312,9,11,4,-9],[260,36,7,3,0]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))\n    })\n  }\n  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 ',cream);\n  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],\n    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');\n}\n// 眼状斑纹\nfunction eye(x,y,size,angle){\n  transform(x,y,angle,()=>{\n    c.scale(size,size);\n    oval(0,0,1.18,1.12,0,deep);\n    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));\n    oval(-.04,-.15,.8,.78,0,deep);\n    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);\n    paint('M-.45 .16 Q.07 .54 .69 -.3 C.64 .29 .14 .79 -.45 .16',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));\n    oval(-.31,-.44,.22,.09,-34,cream);\n    oval(-.04,-.54,.065,.05,0,cream);\n    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');\n  })\n}\nfunction hindSpots(){\n  eye(254,172,34,-28);eye(162,203,25,-22);eye(316,128,21,-46);eye(100,177,15,-5);\n  eye(357,74,12,-64);drop(368,24,10,6,-9,gold);\n  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));\n  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);\n  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[306,183,20,6,-50],[218,229,16,5,-26],[166,246,19,6,-10],[112,222,16,6,24],[68,192,14,5,48]]){\n    transform(x,y,d,()=>{\n      c.scale(l,w);\n      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));\n      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)\n    })\n  }\n  dots([[385,28,3],[375,95,3],[347,111,3.4],[327,151,3.3],[323,156,1.6],[280,208,2],[240,215,2.8],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);\n}\n// 沿着翅脉铺一层透光的青色\nfunction gleam(front){\n  const light=front?glow(265,-118,176,'#ffffbb8a','#73ffec65','#26ccf300'):glow(218,84,137,'#b8fff4ad','#32ffe73d','#25bcf600');\n  const streaks=front?[\n    'M20 -17 Q148 -126 219 -138 Q185 -104 74 -48 Q177 -90 222 -105 Q189 -67 20 -17',\n    'M94 -13 Q183 -51 288 -50 Q237 -52 119 -14',\n    'M106 -8 Q219 -21 261 -1 Q213 -17 106 -8',\n    'M207 -67 Q278 -97 331 -101 Q286 -103 207 -67',\n    'M224 -147 Q325 -180 335 -189 Q300 -166 224 -147',\n    'M63 6 Q158 19 199 25 Q161 22 63 6'\n  ]:[\n    'M32 29 Q112 82 190 80 Q149 120 32 29',\n    'M189 100 Q271 76 334 97 Q270 87 189 100',\n    'M164 115 Q232 98 293 115 Q265 103 164 115',\n    'M95 91 Q180 123 227 171 Q168 129 95 91',\n    'M85 101 Q129 143 142 176 Q121 147 85 101'\n  ];\n  for(let d of streaks)paint(d,light);\n  let arcs=front?[[321,-196,30,7,-34],[296,-152,34,12,-23],[315,-126,27,8,-14],[314,-83,31,17,-7],[258,-36,30,12,1],[210,-1,36,10,4],[172,29,22,6,5]]:\n    [[306,66,34,12,0],[289,109,32,9,7],[241,136,27,8,20],[171,148,24,7,39],[116,149,19,6,48]];\n  for(let [x,y,a,b,d] of arcs){\n    transform(x,y,d,()=>{\n      c.scale(a,b);\n      paint('M-1 0 Q.9 -1.7 1 0 Q.65 1.35 -1 0',line(-1,0,1,0,'#92ffe800','#e7ffcc54'))\n    })\n  }\n}\nfunction hind(){\n  paint(lower,ink);clip(lower);\n  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#118af8'],[.67,'#45eee0'],[.78,'#107fc3'],[.9,'#123356'],ink));\n  gleam(false);\n  paint(`M12 48 Q46 95 82 119 Q121 152 116 164 Q122 182 163 173 Q194 194 213 180\n  Q243 183 276 159 Q311 134 311 94 Q354 90 331 48 Q371 32 350 -28\n  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));\n  fibers(false);backVeins();hindSpots();\n  powder([[365,64,37,14,104,72],[343,116,22,11,-44,38],[305,168,24,15,-43,53],[245,210,48,14,-23,72],[187,225,30,10,-20,42],[112,202,35,11,18,59],[66,147,54,9,66,58],[247,267,38,9,76,29]]);\n  for(let w=45;w>0;w-=5)paint(upper,'#01091b20',w);\n  c.restore();paint(lower,ink,3)\n}\nfunction fore(){\n  paint(upper,ink);clip(upper);\n  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#006cc2'],[.47,'#05d6c8'],[.59,'#a3ffd6'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));\n  gleam(true);\n  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69 16 4\n  Q157 59 200 35 Q215 27 180 15 Q287 16 237 -15 Q352 -33 281 -57 Q374 -54 323 -110\n  Q385 -119 302 -142 Q370 -168 329 -185 Q391 -221 367 -229 L430 -282 Q251 -259 12 -17Z`,ink);\n  fibers(true);frontVeins();foreSpots();\n  powder([[459,-263,43,17,-42,85],[432,-181,23,10,-73,54],[389,-112,34,12,2,50],[364,-61,24,15,0,40],[315,-20,27,10,0,43],[273,12,32,10,12,40],[218,36,27,6,-5,41],[303,-195,65,6,-30,60],[84,-60,90,13,-34,78]]);\n  c.restore();paint(upper,ink,4)\n}\n// 触角、腹节、胸部绒毛和复眼\nfunction body(){\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    paint('M6 -47 Q70 -201 145 -249 Q72 -201 10 -46',deep);\n    paint('M10 -46 Q72 -201 145 -249',deep,1.9);\n    paint('M109 -221 C125 -235 145 -263 152 -254 C158 -246 128 -238 109 -221',ink);\n    oval(146,-251,4.7,2.1,-31,gold);\n    c.restore()\n  }\n  const abdomen='M-13 12 C-18 52 -13 132 -4 149 Q0 156 4 149 C13 132 18 52 13 12Z';\n  paint(abdomen,deep);clip(abdomen);\n  for(let i=7;i>=0;i--){\n    let y=23+i*16,a=15-i*i*.11;\n    oval(0,y,a,19,0,'#85623d');\n    oval(0,y-1.6,a,19,0,line(-a,0,a,0,deep,'#15344a','#234f5c',ink,deep));\n    oval(-a*.79,y+5,1.6,5,-7,cream);\n    oval(a*.79,y+5,1.6,5,7,'#f0b551')\n  }\n  c.restore();\n  oval(0,-46,15,15,0,deep);\n  oval(0,-7,21,45,0,glow(-7,-19,34,'#316373','#112937',deep));\n  for(let i=0;i<1650;i++){\n    let t=r(0,tau),u=Math.sqrt(rand()),x=20*u*Math.cos(t),y=-6+39*u*Math.sin(t);\n    const shade=rand()<.53?'#0209159c':rand()<.89?'#4695ab69':'#ffda8d99';\n    const p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x*1.19,y+2,x*1.18+r(-2,2),y+r(3,11));paint(p,shade,r(.25,.95))\n  }\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);\n    oval(11,-48,6.4,10,-19,deep);oval(12,-50,5,7,-21,'#273241');\n    oval(12,-52,1.5,3,-22,cream);\n    paint('M3 -32 Q13 -49 20 -26 Q12 -34 3 -32',cream);\n    paint('M13 -24 Q23 -7 11 19 Q18 -7 13 -24',gold);\n    dots([[6,-55,2],[9,-25,2.7],[9,-18,1.5],[17,-18,1.2],[13,21,2]],mint);\n    c.restore()\n  }\n}\n// 微小鳞片的方向随翅面展开\nfunction fibers(front){\n  const colors=['#c8fff529','#05122f35','#010c2245','#efffdc28','#21ffff33','#061a3a2b'];\n  for(let i=0;i<9600;i++){\n    let x=r(16,front?480:396), y=r(front?-317:0,front?60:260);\n    let dir=Math.atan2(y+(front?10:0),x-10) + (front ? .00052*x : -.00042*x)+r(-.05,.05);\n    const l=r(2,34)*rand(),dx=l*Math.cos(dir),dy=l*Math.sin(dir);\n    const p=new Path2D();p.moveTo(x,y);p.lineTo(x+dx,y+dy);\n    paint(p,colors[i%6],r(.3,1.25))\n  }\n}\nfunction powder(groups){\n  for(let [x,y,a,b,angle,num] of groups){\n    transform(x,y,angle,()=>{\n      for(let i=0;i<num;i++){\n        let t=r(0,tau),d=rand()**.76,rad=.21+rand()**4*1.32;\n        oval(a*d*Math.cos(t),b*d*Math.sin(t),rad*1.25,rad,0,['#fff0a59e','#a8eeeccc','#3bbce9af','#ffbf5eac','#fffcced6'][i%5])\n      }\n    })\n  }\n}\n// 让细小的色粉轻微越过色块边缘\nfunction grain(){\n  const w=canvas.width,h=canvas.height;\n  const img=c.getImageData(0,0,w,h),p=img.data;\n  const source=new Uint32Array(p.buffer.slice(0)),dest=new Uint32Array(p.buffer);\n  const fields=[4,13,41,122].map(n=>{\n    const step=Math.ceil(w/n)+2,arr=new Float32Array(step*(Math.ceil(h/n)+2));\n    for(let i=0;i<arr.length;i++)arr[i]=rand()-.5;\n    return (x,y)=>{\n      const a=x/n,b=y/n,k=(b|0)*step+(a|0),u=a-(a|0),v=b-(b|0);\n      return (arr[k]*(1-u)+arr[k+1]*u)*(1-v)+(arr[k+step]*(1-u)+arr[k+step+1]*u)*v\n    }\n  })\n  const [s,m,l,xl]=fields;\n  for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){\n    if(!source[i])continue;\n    const small=s(x,y),med=m(x,y),large=l(x,y),wash=xl(x,y);\n    if(source[i+10] && source[i-10] && source[i+w*10] && source[i-w*10]){\n      const dx=Math.round((rand()-.5)*scale+med*scale),dy=Math.round((rand()-.5)*scale+small*2);\n      dest[i]=source[i+dx+w*dy]\n    }\n    const j=i*4,lum=p[j+1],amount=.52+lum*.0029;\n    const grit=(rand()+rand()-1)*29 +small*35+med*22+large*17+wash*29;\n    const delta=grit*amount;\n    p[j]+=delta+wash*18;\n    p[j+1]+=delta;\n    p[j+2]+=delta-large*25;\n  }\n  c.putImageData(img,0,0)\n}\nfunction paper(){\n  const el=document.querySelector('#paper'),q=el.getContext('2d');\n  el.width=Math.min(innerWidth,2048);el.height=Math.min(innerHeight,2048);\n  const img=q.createImageData(el.width,el.height),a=img.data;\n  for(let i=0;i<a.length;i+=4){\n    a[i]=78;a[i+1]=56;a[i+2]=30;a[i+3]=rand()**3*10\n  }\n  q.putImageData(img,0,0)\n}\nfunction draw(){\n  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';\n  for(let side of [-1,1]){\n    c.save();c.scale(side,1);hind();fore();c.restore()\n  }\n  body();grain();paper();\n}\ndraw();\n</script>\n</body>\n</html>"
+    },
+    "snapshot": "14c12a4cf28af2e33bed4eea775b9488a6fd8f78862cd05f9fd4f48a5c513eb1",
+    "response": "index.html 14112",
+    "success": true
+  },
+  {
+    "ms": 383687,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 844,
+      "height": 390,
+      "path": "index.html",
+      "script": "(()=>{let b=document.querySelector('#butterfly').getBoundingClientRect();return [b.x,b.y,b.width,b.height,performance.getEntriesByType(\"resource\").length]})()"
+    },
+    "snapshot": "3b500cdbfd3309c7514495087793f254b902af4229afbf96441794dcc268229c.png",
+    "response": "{\"result\":[170.453125,18.46875,503.09375,353.046875,0],\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 383714,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 468566,
+      "inputTokens": 457255,
+      "cachedInputTokens": 413695,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 11311,
+      "reasoningOutputTokens": 1806
+    }
+  },
+  {
+    "ms": 387913,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 390,
+      "height": 844,
+      "path": "index.html",
+      "script": "(()=>{let b=document.querySelector('#butterfly').getBoundingClientRect();return [b.x,b.y,b.width,b.height,performance.getEntriesByType(\"resource\").length]})()"
+    },
+    "snapshot": "e55e0bd86e3d753a9d1533859b4efc394a04efa03407c4458746f26470e65efd.png",
+    "response": "{\"result\":[1.953125,286.53125,386.09375,270.9375,0],\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 389545,
+    "type": "tool",
+    "tool": "lab_preview",
+    "args": {
+      "width": 1440,
+      "height": 900,
+      "path": "index.html",
+      "script": "(()=>{let b=document.querySelector('#butterfly').getBoundingClientRect();return [b.x,b.y,b.width,b.height,performance.getEntriesByType(\"resource\").length]})()"
+    },
+    "snapshot": "851565ddd6059b16baf6d7d313ae22720b10edb2b201576775372ab98f178e45.png",
+    "response": "{\"result\":[139.5,42.625,1161,814.734375,0],\"errors\":[]}",
+    "success": true
+  },
+  {
+    "ms": 389612,
+    "type": "tool",
+    "tool": "lab_file",
+    "args": {
+      "action": "list"
+    },
+    "response": "index.html",
+    "success": true
+  },
+  {
+    "ms": 389673,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 513214,
+      "inputTokens": 501841,
+      "cachedInputTokens": 457204,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 11373,
+      "reasoningOutputTokens": 1813
+    }
+  },
+  {
+    "ms": 395297,
+    "type": "message",
+    "text": "已完成蝴蝶设计《潮汐》，以蓝绿渐变翅面、金色斑纹和橙红眼斑呈现凤蝶的细腻质感。\n\n**交付文件：`index.html`**\n\n- 可直接在浏览器中离线打开。\n- 所有资源及可编辑绘图源码均已内嵌。\n- 已验证电脑、手机横屏及竖屏的显示效果。"
+  },
+  {
+    "ms": 395299,
+    "type": "usage",
+    "usage": {
+      "totalTokens": 560045,
+      "inputTokens": 548555,
+      "cachedInputTokens": 501787,
+      "cacheWriteInputTokens": 0,
+      "outputTokens": 11490,
+      "reasoningOutputTokens": 1827
+    }
+  },
+  {
+    "ms": 395301,
+    "type": "turn",
+    "status": "completed"
+  }
+]

@@ -1,0 +1,40 @@
+MathDesign License 1.0
+
+Copyright (c) 2026 ybenzou
+
+This license covers the MathDesign skill, scripts, documentation, examples,
+and artwork supplied with it, including modified versions and substantial
+portions of those materials ("MathDesign").
+
+1. Use and modification
+
+You may use, copy, and modify MathDesign worldwide, free of charge, for
+personal, educational, research, and commercial work. You may share copies
+within your organization and with contractors working on your behalf.
+
+2. Your work
+
+You may publish, distribute, and sell work you create using MathDesign,
+including websites, illustrations, code, and client deliverables. This
+license requires no credit or royalties for those outputs. If a deliverable
+includes a copy of MathDesign itself, sections 3 and 4 apply to that copy.
+
+3. Free distribution
+
+You may share original or modified copies of MathDesign free of charge.
+Include this license and copyright notice, identify any changes, and give
+recipients the same rights under this license.
+
+4. Commercial distribution
+
+You need prior written permission from the copyright holder to sell,
+rent, or license MathDesign for a fee, bundle it with a paid product or
+subscription, or charge others for access to its functionality as a skill.
+You may charge for design work performed with MathDesign under section 2.
+
+5. Terms
+
+These permissions apply while you follow this license. Rights granted
+by law remain unaffected. MathDesign is provided as is, without warranty.
+To the extent permitted by law, the copyright holder is not liable for
+damages arising from its use.

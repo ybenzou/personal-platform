@@ -36,13 +36,13 @@ export async function testLib(){
   ['inputs/mock.html','<!DOCTYPE html><body><i>123</i></body>']
  ]);
  const res=await preview(browser,files,{path:'index.html',width:600,height:400,script:`(async()=>{
-const run={source:'inputs/mock.html',probe:{find:'123',template:'{value}',initial:123,min:100,max:124}},f=document.querySelector('iframe');
+const run={source:'inputs/mock.html'},f=document.querySelector('iframe');
 const a=Lab.blind('MD-001'),v=a.choose('tie');
 const answer=[(await Lab.catalog()).length,a.prior,Lab.blind('MD-001').prior,v===a.choose('B'),a.order[0]!==a.order[1],Lab.last('MD-001').choice];
-await Lab.render(f,run,115);
-answer.push(f.getAttribute('sandbox'),f.srcdoc.includes('115'));
-await Lab.render(f,run,123);answer.push(f.srcdoc.includes('123'));
-try{await Lab.render(f,run,-1);answer.push(false)}catch{answer.push(true)}
+await Lab.render(f,run);
+answer.push(f.getAttribute('sandbox'),f.srcdoc.includes('123'));
+answer.push(Lab.point([[0,0],[1,2],[2,2],[3,0]],.5).join(',')==='1.5,1.5');
+try{Lab.point([],2);answer.push(false)}catch{answer.push(true)}
 return answer;
 })()`});
  // Playwright's block-service-workers init script itself touches navigator

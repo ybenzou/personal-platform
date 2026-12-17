@@ -4,9 +4,8 @@ interface Project {
   id: string; name: string; category: string; summary:string; version:string;
   github?:string; experiments:string[];
 }
-interface Probe {label:string; unit:string; min:number; max:number; step:number; initial:number; test:number; find:string; template:string}
 interface Run {
-  label:string; source:string; sha256:string; probe:Probe|null;
+  label:string; source:string; sha256:string;
 }
 interface Trial {id:string; runs:Record<Group,Run>}
 interface Vote {id:string; time:string; order:Group[]; choice:Choice; priorExposure:boolean}
@@ -29,16 +28,10 @@ function store(k:string,v:string) {
   try{localStorage.setItem(key+k,v)}catch{/* private mode retains only this page */}
 }
 const loads=new WeakMap<HTMLIFrameElement,number>();
-async function render(frame:HTMLIFrameElement,run:Run,value?:number) {
+async function render(frame:HTMLIFrameElement,run:Pick<Run,'source'>) {
   const ticket=(loads.get(frame)??0)+1;
   loads.set(frame,ticket);
-  let html=await text(run.source);
-  const p=run.probe;
-  if(value!==undefined&&p&&value!==p.initial) {
-    if(!Number.isFinite(value)||value<p.min||value>p.max||html.split(p.find).length!==2)
-      throw Error('Invalid source intervention');
-    html=html.replace(p.find,()=>p.template.replaceAll('{value}',String(value)));
-  }
+  const html=await text(run.source);
   if(loads.get(frame)!==ticket)return;
   frame.setAttribute('sandbox','allow-scripts');
   frame.referrerPolicy='no-referrer';
@@ -61,6 +54,11 @@ function blind(id:string) {
   }};
 }
 const Lab={
+  point(cubic:number[][],t:number) {
+    if(t<0||t>1||!Number.isFinite(t))throw Error('t must be between 0 and 1');
+    const a=1-t, w=[a**3,3*a*a*t,3*a*t*t,t**3];
+    return [0,1].map(i=>w.reduce((s,k,j)=>s+k*cubic[j][i],0));
+  },
   async catalog():Promise<Project[]>{return JSON.parse(await text('inputs/catalog.json'))},
   async load(id:string):Promise<Trial>{
     if(!/^[A-Z]+-\d+$/.test(id))throw Error('Invalid experiment');

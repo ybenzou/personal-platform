@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐 · 凤蝶</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#f7f4e9 radial-gradient(ellipse at 48% 42%,#fffdf5,#f5f1e5 77%,#eee9dc);display:grid;place-items:center}
+#paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#butterfly{display:block;position:relative;width:min(99vw,129vh);width:min(99vw,129svh);height:auto;filter:drop-shadow(0 1.3vmin 1.2vmin #34251520) drop-shadow(0 .3vmin .2vmin #42291414)}
+@media print{#butterfly{width:96%;filter:none}}
+</style>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas>
+<canvas id="butterfly" width="3420" height="2400" role="img" aria-label="一只展翅的蓝绿凤蝶，深蓝色翅缘上散落着象牙白与金色斑点，后翅生有橙红眼斑和细长的燕尾。"></canvas>
+<script>
+'use strict';
+// 潮汐 | 以胸部为坐标原点，先绘制右侧的翅，再做镜像。
+const canvas=document.querySelector('#butterfly'), c=canvas.getContext('2d');
+const scale=canvas.width/1140, pi=Math.PI, tau=2*pi;
+let seed=7529;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const r=(a,b)=>a+(b-a)*rand();
+const ink='#091627', deep='#060f1e', cream='#fff4ce', mint='#bafbea', gold='#ffb548';
+function paint(d,color,width=0){
+  const p=typeof d==='string'?new Path2D(d):d;
+  if(width){c.strokeStyle=color;c.lineWidth=width;c.stroke(p)}
+  else{c.fillStyle=color;c.fill(p)}
+}
+function oval(x,y,a,b,deg,color,w=0){
+  const p=new Path2D();p.ellipse(x,y,a,b,deg*pi/180,0,tau);paint(p,color,w)
+}
+function stops(g,colors){
+  colors.forEach((v,i)=>Array.isArray(v)?g.addColorStop(...v):g.addColorStop(i/(colors.length-1),v));return g
+}
+const line=(x,y,u,v,...cols)=>stops(c.createLinearGradient(x,y,u,v),cols);
+const glow=(x,y,a,...cols)=>stops(c.createRadialGradient(x,y,0,x,y,a),cols);
+const clip=d=>{c.save();c.clip(new Path2D(d))};
+function transform(x,y,deg,fn){c.save();c.translate(x,y);c.rotate(deg*pi/180);fn();c.restore()}
+function drop(x,y,l,w,deg,color,curve=0){
+  transform(x,y,deg,()=>{
+    c.scale(l,w);
+    paint(`M-1 0 Q-.65 ${-.6+curve} .22 -1 C1.15 -1.25 1.24 .32 .73 .78 Q.32 1.5 -1 0`,color)
+  })
+}
+function dots(data,color){data.forEach(([x,y,a,b=a,deg=0])=>oval(x,y,a,b,deg,color))}
+const upper=`M12 -24 C84 -139 277 -293 470 -328 Q546 -344 517 -265
+ Q507 -238 495 -218 C478 -197 462 -166 465 -151 Q464 -147 458 -145
+ Q434 -119 436 -90 Q435 -86 431 -85 Q398 -63 398 -33 Q397 -30 393 -29
+ Q354 -17 345 10 Q344 14 337 14 Q303 17 279 45 Q277 47 271 46
+ C250 42 225 52 204 57 C156 66 71 39 14 7 Z`;
+const lower=`M14 -12 Q190 -86 360 -51 C384 -26 409 15 405 47
+ C397 55 394 82 398 101 Q398 108 390 110 Q370 120 366 159
+ Q365 166 359 166 Q330 170 316 210 Q314 216 307 215
+ C265 210 247 251 280 329 C293 368 271 383 252 351
+ C229 313 219 244 191 254 Q171 275 157 264 Q130 239 105 245
+ Q96 245 90 231 Q84 215 64 215 C39 212 47 170 34 149 Q24 112 14 38 Z`;
+// 翅面色带
+// 翅脉。每一条都由阴影、深色主线和细亮边构成。
+function veins(paths){
+  for(let [d,w=4] of paths){
+    paint(d,'#07122e0a',w*5);paint(d,'#03133914',w*2.8);paint(d,'#071a3557',w*1.4);
+    paint(d,ink,w);
+    c.save();c.translate(0,-w*.58);paint(d,'#affff734',.8);c.restore()
+  }
+}
+function frontVeins(){
+  veins([
+  ['M11 -8 C128 -146 346 -286 504 -310',5],
+  ['M20 -12 Q120 -122 232 -147 C294 -193 374 -251 509 -297',6],
+  ['M232 -147 C326 -174 366 -214 495 -218',4],
+  ['M232 -147 Q216 -123 240 -104 Q218 -95 215 -67 Q195 -65 182 -45 Q108 -20 16 0',5],
+  ['M240 -104 C316 -132 318 -163 465 -151'],
+  ['M215 -67 C286 -102 343 -129 436 -90'],
+  ['M182 -45 Q289 -77 398 -33',4.5],
+  ['M98 -20 Q219 -34 345 10',4.8],
+  ['M12 -1 C142 29 203 0 279 45',5],
+  ['M148 -120 Q277 -202 363 -239',2.2]
+  ]);
+}
+function backVeins(){
+  veins([
+  ['M15 12 Q143 91 201 74 Q202 89 187 99 Q173 102 164 115 Q94 96 25 29'],
+  ['M200 74 Q323 42 406 47'],
+  ['M187 99 Q281 76 398 106'],
+  ['M164 115 Q254 118 367 163'],
+  ['M112 93 Q206 125 313 217'],
+  ['M21 29 C108 136 212 148 248 295 Q259 334 275 358',5],
+  ['M21 32 Q131 151 171 268',4.8],
+  ['M23 34 Q76 123 105 246',5]
+  ])
+}
+// 前翅斑列及前缘
+function foreSpots(){
+  const pale=line(356,-90,428,-256,'#57ebed','#c7fcdf','#fff5c9'),fire=line(424,-216,442,-164,'#ffcf63','#ff7134');
+  paint('M61 -70 C153 -175 326 -295 481 -319 C359 -294 200 -199 61 -70',gold);
+  paint('M166 -166 Q346 -300 480 -316 Q338 -284 166 -166','#55cbbb');
+  paint('M310 -255 Q377 -291 456 -306 Q383 -282 310 -255','#f2cb71');
+  paint('M338 -222 Q413 -266 467 -281 Q389 -247 338 -222','#aef6e4');
+  paint('M249 -172 Q292 -203 341 -224 Q298 -197 249 -172','#deffe1');
+  // 象牙色斜带
+  paint('M382 -211 Q392 -229 426 -247 Q455 -256 444 -238 C431 -219 408 -224 379 -209',pale);
+  paint('M359 -166 Q367 -198 410 -208 C440 -214 418 -178 402 -175 Q375 -167 359 -166',pale);
+  paint('M379 -121 Q381 -140 370 -144 Q407 -148 404 -134 Q403 -119 379 -121',pale);
+  drop(368,-79,11,6,0,pale);drop(334,-33,8,5,10,pale);
+  drop(290,1,6,3.5,17,pale);drop(235,31,6,3,13,pale);
+  // 翅端
+  dots([[483,-298,14,5,-21],[498,-309,6,3,-22],[493,-274,11,7,-30],
+    [467,-265,6,3,-30],[478,-246,8,5,-15],[467,-231,4,3],[454,-202,7,4,-15],
+    [434,-165,3,2],[415,-110,3,2],[389,-58,3.5,2.2,12],[349,-13,3.6,2.5,15],[295,18,2.6,2,12]],cream);
+  for(let [x,y,l,w,d] of [[492,-235,12,4,-42],[452,-182,14,6,-45],[424,-128,15,7,-36],[393,-75,15,7,-27],[359,-30,13,6,-13],[312,9,11,4,-9],[260,36,7,3,0]]){
+    transform(x,y,d,()=>{
+      c.scale(l,w);
+      paint('M-1 0 Q-.1 -2 1 0 Q.15 -.31 -.05 1 Q-.35 -.08 -1 0',line(0,-1,0,1,'#ff732e','#ffd564'))
+    })
+  }
+  paint('M507 -283 Q512 -271 495 -247 Q501 -268 507 -283 ',cream);
+  dots([[475,-305,3],[465,-304,2],[486,-259,2.4],[448,-256,2.1],[456,-250,3],[449,-219,3.4],
+    [439,-215,2.3],[440,-190,2.2],[428,-159,2],[400,-98,3.3],[407,-101,1.6],[364,-48,3],[316,-4,2.4],[267,24,2.2]],'#61e9ed');
+}
+// 眼状斑纹
+function eye(x,y,size,angle){
+  transform(x,y,angle,()=>{
+    c.scale(size,size);
+    oval(0,0,1.18,1.12,0,deep);
+    oval(0,0,1.02,.99,0,line(-.3,-1,0,1,'#fff5ad','#ffb330','#fa4c27','#c22a22'));
+    oval(-.04,-.15,.8,.78,0,deep);
+    paint('M-.74 -.26 Q-.45 -.98 .28 -.75 Q-.37 -.83 -.74 -.26',cream);
+    paint('M-.45 .16 Q.07 .54 .69 -.3 C.64 .29 .14 .79 -.45 .16',line(0,-.1,0,.5,'#2042bb','#179df8','#68ecff'));
+    oval(-.31,-.44,.22,.09,-34,cream);
+    oval(-.04,-.54,.065,.05,0,cream);
+    paint('M-.95 .11 Q-.88 .77 -.14 .92 Q-.88 .56 -.95 .11','#ffc44b');
+  })
+}
+function hindSpots(){
+  eye(254,172,34,-28);eye(162,203,25,-22);eye(316,128,21,-46);eye(100,177,15,-5);
+  eye(357,74,12,-64);drop(368,24,10,6,-9,gold);
+  paint('M235 230 C264 276 251 285 276 342 Q280 365 263 342 Q252 319 235 230',line(239,230,270,347,'#335490','#129fcc','#77f9ea'));
+  paint('M239 258 Q246 302 265 344 Q246 327 239 258',gold);
+  for(let [x,y,l,w,d] of [[384,76,18,5,-78],[355,129,20,6,-61],[306,183,20,6,-50],[218,229,16,5,-26],[166,246,19,6,-10],[112,222,16,6,24],[68,192,14,5,48]]){
+    transform(x,y,d,()=>{
+      c.scale(l,w);
+      paint('M-1 -.6 Q-.05 .44 1 -.6 Q.02 2.2 -1 -.6',line(0,0,0,.8,'#ffae35','#ff6637'));
+      paint('M-.74 .72 Q0 1.8 .84 .55 Q0 2.7 -.74 .72',cream)
+    })
+  }
+  dots([[385,28,3],[375,95,3],[347,111,3.4],[327,151,3.3],[323,156,1.6],[280,208,2],[240,215,2.8],[202,216,5,3,48],[192,231,3.2],[130,203,3],[89,202,3],[66,165,3.5]],cream);
+}
+// 沿着翅脉铺一层透光的青色
+function gleam(front){
+  const light=front?glow(265,-118,176,'#ffffbb8a','#73ffec65','#26ccf300'):glow(218,84,137,'#b8fff4ad','#32ffe73d','#25bcf600');
+  const streaks=front?[
+    'M20 -17 Q148 -126 219 -138 Q185 -104 74 -48 Q177 -90 222 -105 Q189 -67 20 -17',
+    'M94 -13 Q183 -51 288 -50 Q237 -52 119 -14',
+    'M106 -8 Q219 -21 261 -1 Q213 -17 106 -8',
+    'M207 -67 Q278 -97 331 -101 Q286 -103 207 -67',
+    'M224 -147 Q325 -180 335 -189 Q300 -166 224 -147',
+    'M63 6 Q158 19 199 25 Q161 22 63 6'
+  ]:[
+    'M32 29 Q112 82 190 80 Q149 120 32 29',
+    'M189 100 Q271 76 334 97 Q270 87 189 100',
+    'M164 115 Q232 98 293 115 Q265 103 164 115',
+    'M95 91 Q180 123 227 171 Q168 129 95 91',
+    'M85 101 Q129 143 142 176 Q121 147 85 101'
+  ];
+  for(let d of streaks)paint(d,light);
+  let arcs=front?[[321,-196,30,7,-34],[296,-152,34,12,-23],[315,-126,27,8,-14],[314,-83,31,17,-7],[258,-36,30,12,1],[210,-1,36,10,4],[172,29,22,6,5]]:
+    [[306,66,34,12,0],[289,109,32,9,7],[241,136,27,8,20],[171,148,24,7,39],[116,149,19,6,48]];
+  for(let [x,y,a,b,d] of arcs){
+    transform(x,y,d,()=>{
+      c.scale(a,b);
+      paint('M-1 0 Q.9 -1.7 1 0 Q.65 1.35 -1 0',line(-1,0,1,0,'#92ffe800','#e7ffcc54'))
+    })
+  }
+}
+function hind(){
+  paint(lower,ink);clip(lower);
+  paint(lower,glow(48,4,370,deep,[.15,'#0a2f55'],[.38,'#076db6'],[.55,'#118af8'],[.67,'#45eee0'],[.78,'#107fc3'],[.9,'#123356'],ink));
+  paint(`M12 48 Q46 95 82 119 Q121 152 116 164 Q122 182 163 173 Q194 194 213 180
+  Q243 183 276 159 Q311 134 311 94 Q354 90 331 48 Q371 32 350 -28
+  L430 -51 437 410 0 410Z`,glow(235,208,203,'#112947',deep,'#14213a'));
+  gleam(false);fibers(false);backVeins();hindSpots();
+  powder([[365,64,37,14,104,72],[343,116,22,11,-44,38],[305,168,24,15,-43,53],[245,210,48,14,-23,72],[187,225,30,10,-20,42],[112,202,35,11,18,59],[66,147,54,9,66,58],[247,267,38,9,76,29]]);
+  paint(upper,'#01091955',23);paint(upper,'#01091a77',9);
+  c.restore();paint(lower,ink,3)
+}
+function fore(){
+  paint(upper,ink);clip(upper);
+  paint(upper,glow(22,0,560,deep,[.13,'#0b4572'],[.31,'#006cc2'],[.47,'#05d6c8'],[.59,'#a3ffd6'],[.70,'#24bdd1'],[.81,'#1463ac'],ink));
+  paint(`M8 -10 C75 -153 236 -335 538 -352 L555 -67 276 89 70 69 16 4
+  Q157 59 200 35 Q215 27 180 15 Q287 16 237 -15 Q352 -33 281 -57 Q374 -54 323 -110
+  Q385 -119 302 -142 Q370 -168 329 -185 Q391 -221 367 -229 L430 -282 Q251 -259 12 -17Z`,ink);
+  gleam(true);fibers(true);frontVeins();foreSpots();
+  powder([[459,-263,43,17,-42,85],[432,-181,23,10,-73,54],[389,-112,34,12,2,50],[364,-61,24,15,0,40],[315,-20,27,10,0,43],[273,12,32,10,12,40],[218,36,27,6,-5,41],[303,-195,65,6,-30,60],[84,-60,90,13,-34,78]]);
+  c.restore();paint(upper,ink,4)
+}
+// 触角、腹节、胸部绒毛和复眼
+function body(){
+  for(let side of [-1,1]){
+    c.save();c.scale(side,1);
+    paint('M6 -47 Q70 -201 145 -249 Q72 -201 10 -46',deep);
+    paint('M10 -46 Q72 -201 145 -249',deep,1.9);
+    paint('M109 -221 C125 -235 145 -263 152 -254 C158 -246 128 -238 109 -221',ink);
+    oval(146,-251,4.7,2.1,-31,gold);
+    c.restore()
+  }
+  const abdomen='M-13 12 C-18 52 -13 132 -4 149 Q0 156 4 149 C13 132 18 52 13 12Z';
+  paint(abdomen,deep);clip(abdomen);
+  for(let i=7;i>=0;i--){
+    let y=23+i*16,a=15-i*i*.11;
+    oval(0,y,a,19,0,'#85623d');
+    oval(0,y-1.6,a,19,0,line(-a,0,a,0,deep,'#15344a','#234f5c',ink,deep));
+    oval(-a*.79,y+5,1.6,5,-7,cream);
+    oval(a*.79,y+5,1.6,5,7,'#f0b551')
+  }
+  c.restore();
+  oval(0,-46,15,15,0,deep);
+  oval(0,-7,21,45,0,glow(-7,-19,34,'#316373','#112937',deep));
+  for(let i=0;i<1650;i++){
+    let t=r(0,tau),u=Math.sqrt(rand()),x=20*u*Math.cos(t),y=-6+39*u*Math.sin(t);
+    const shade=rand()<.53?'#0209159c':rand()<.89?'#4695ab69':'#ffda8d99';
+    const p=new Path2D();p.moveTo(x,y);p.quadraticCurveTo(x*1.19,y+2,x*1.18+r(-2,2),y+r(3,11));paint(p,shade,r(.25,.95))
+  }
+  for(let side of [-1,1]){
+    c.save();c.scale(side,1);
+    oval(11,-48,6.4,10,-19,deep);oval(12,-50,5,7,-21,'#273241');
+    oval(12,-52,1.5,3,-22,cream);
+    paint('M3 -32 Q13 -49 20 -26 Q12 -34 3 -32',cream);
+    paint('M13 -24 Q23 -7 11 19 Q18 -7 13 -24',gold);
+    dots([[6,-55,2],[9,-25,2.7],[9,-18,1.5],[17,-18,1.2],[13,21,2]],mint);
+    c.restore()
+  }
+}
+// 微小鳞片的方向随翅面展开
+function fibers(front){
+  const colors=['#c8fff529','#05122f35','#010c2245','#efffdc28','#21ffff33','#061a3a2b'];
+  for(let i=0;i<9600;i++){
+    let x=r(16,front?480:396), y=r(front?-317:0,front?60:260);
+    let dir=Math.atan2(y+(front?10:0),x-10) + (front?.00052*x:-.00042*x)+r(-.05,.05);
+    const l=r(2,34)*rand(),dx=l*Math.cos(dir),dy=l*Math.sin(dir);
+    const p=new Path2D();p.moveTo(x,y);p.lineTo(x+dx,y+dy);
+    paint(p,colors[i%6],r(.3,1.25))
+  }
+}
+function powder(groups){
+  for(let [x,y,a,b,angle,num] of groups){
+    transform(x,y,angle,()=>{
+      for(let i=0;i<num;i++){
+        let t=r(0,tau),d=rand()**.76,rad=.21+rand()**4*1.32;
+        oval(a*d*Math.cos(t),b*d*Math.sin(t),rad*1.25,rad,0,['#fff0a59e','#a8eeeccc','#3bbce9af','#ffbf5eac','#fffcced6'][i%5])
+      }
+    })
+  }
+}
+// 让细小的色粉轻微越过色块边缘
+function grain(){
+  const w=canvas.width,h=canvas.height;
+  const img=c.getImageData(0,0,w,h),p=img.data;
+  const source=new Uint32Array(p.buffer.slice(0)),dest=new Uint32Array(p.buffer);
+  const fields=[4,13,41,122].map(n=>{
+    const step=Math.ceil(w/n)+2,arr=new Float32Array(step*(Math.ceil(h/n)+2));
+    for(let i=0;i<arr.length;i++)arr[i]=rand()-.5;
+    return (x,y)=>{
+      const a=x/n,b=y/n,k=(b|0)*step+(a|0),u=a-(a|0),v=b-(b|0);
+      return (arr[k]*(1-u)+arr[k+1]*u)*(1-v)+(arr[k+step]*(1-u)+arr[k+step+1]*u)*v
+    }
+  })
+  const [s,m,l,xl]=fields;
+  for(let y=0;y<h;y++)for(let x=0,i=y*w;x<w;x++,i++){
+    if(!source[i])continue;
+    const small=s(x,y),med=m(x,y),large=l(x,y),wash=xl(x,y);
+    if(source[i+10] && source[i-10] && source[i+w*10] && source[i-w*10]){
+      const dx=Math.round((rand()-.5)*3+med*3),dy=Math.round((rand()-.5)*3+small*2);
+      dest[i]=source[i+dx+w*dy]
+    }
+    const j=i*4,lum=p[j+1],amount=.52+lum*.0029;
+    const grit=(rand()+rand()-1)*29 +small*35+med*22+large*17+wash*29;
+    const delta=grit*amount;
+    p[j]+=delta+wash*18;
+    p[j+1]+=delta;
+    p[j+2]+=delta-large*25;
+  }
+  c.putImageData(img,0,0)
+}
+function paper(){
+  const el=document.querySelector('#paper'),q=el.getContext('2d');
+  el.width=innerWidth;el.height=innerHeight;
+  const img=q.createImageData(el.width,el.height),a=img.data;
+  for(let i=0;i<a.length;i+=4){
+    a[i]=78;a[i+1]=56;a[i+2]=30;a[i+3]=rand()**3*10
+  }
+  q.putImageData(img,0,0)
+}
+function draw(){
+  c.scale(scale,scale);c.translate(570,382);c.lineJoin='round';c.lineCap='round';
+  for(let side of [-1,1]){
+    c.save();c.scale(side,1);hind();fore();c.restore()
+  }
+  body();grain();paper();
+}
+draw();
+</script>
+</body>
+</html>

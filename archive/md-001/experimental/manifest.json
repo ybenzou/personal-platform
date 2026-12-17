@@ -1,0 +1,27 @@
+{
+  "ms": 2410,
+  "type": "session",
+  "model": "gpt-6.3-astra",
+  "provider": "openai",
+  "instructionSources": [],
+  "thread": "3a38f7ccadf604c9eb143f206c5583885fb710baa0860f87a9da6f4fa9dd02c2",
+  "browser": "145.0.7632.6",
+  "status": "completed",
+  "elapsedMs": 394855,
+  "tools": 24,
+  "usage": {
+    "totalTokens": 659312,
+    "inputTokens": 647574,
+    "cachedInputTokens": 599958,
+    "cacheWriteInputTokens": 0,
+    "outputTokens": 11738,
+    "reasoningOutputTokens": 1299
+  },
+  "jobSha256": "5f3f9d93f43ff5d449c492b91a0264ce53b8dafb245d7fee07070914081bd66e",
+  "commonSha256": "e3307c88ddc9c6365e660700274b2bafe6cdbd3ef4c607588d43581489a441be",
+  "extra": "\n请使用 inputs/math-design/SKILL.md 完成。",
+  "outputs": {
+    "sketch.svg": "75fd43c75e9d4eff0fffb8b0e9a2c3362b01a4e69494c63bb1196de4e6ad5960",
+    "index.html": "9172b9e4f30868e6850c5657e6b69753f4681066d19f1db4b7409c6493f0dc38"
+  }
+}
