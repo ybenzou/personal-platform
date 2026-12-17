@@ -6,8 +6,15 @@
   "limitation":"这里只验证眼斑的局部依赖与镜像。无法凭这项测试推断任意结构调整后所有装饰都能跟随，也没有审美排名。",
   "probe":{"label":"眼斑距中轴","unit":"绘图单位","min":119,"max":151,"step":1,"initial":135,"test":147,"find":"place(135,-218,.28,","template":"place({value},-218,.28,"},
   "points":[
-    {"name":"左眼斑","x":488,"y":660,"radius":24,"expected":-13.55,"range":24},
-    {"name":"右眼斑","x":792,"y":660,"radius":24,"expected":13.55,"range":24},
+    {"name":"左眼斑","x":488,"y":642,"radius":24,"expected":-13.55,"range":24},
+    {"name":"右眼斑","x":792,"y":642,"radius":24,"expected":13.55,"range":24},
     {"name":"胸部","x":640,"y":438,"radius":18,"expected":0,"range":24}
+  ],
+  "steps":[
+    ["Partial","明确提及电脑、手机和离线交付，未记录完整的受众与假设拆解。"],
+    ["Verified","在最终 HTML 之前独立保存并预览了 sketch.svg，给出了展翅姿态、燕尾和视觉方向。"],
+    ["Verified","以翅根为原点，纵轴向上。分段轮廓、局部坐标、镜像与按对象分组的纹理直接参与绘制。"],
+    ["Partial","创作期曾在预览中将眼斑缩小 10%，后续以 eyeSize=1 复查。没有找到改变前的明确预测记录，不能确认完整顺序。"],
+    ["Verified","交付单文件 HTML 和 SVG 草图。检查了离线资源与横竖屏，原件未显示诊断辅助线。"]
   ]
 }

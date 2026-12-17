@@ -6,7 +6,7 @@ const roots=process.argv.includes('--pair')?['archive/md-001']:['archive/md-001'
 for(const dir of roots){
  verify(dir);
  const p=read(dir+'/protocol.json');
- for(const [file,expected] of Object.entries(p.runner))assert.equal(hash(fs.readFileSync(file)),expected);
+ for(const [file,expected] of Object.entries(p.runner))assert.equal(hash(fs.readFileSync('lab/'+file+'.mjs')),expected);
  assert.equal(p.jobSha256,hash(p.job));assert.equal(p.commonSha256,hash(p.common));
  for(const group of p.order){
   const root=dir+'/'+group,m=read(root+'/manifest.json');

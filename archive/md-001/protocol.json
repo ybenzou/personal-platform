@@ -1,0 +1,137 @@
+{
+  "id": "MD-001",
+  "created": "2026-12-17T07:45:06.158Z",
+  "order": [
+    "control",
+    "experimental"
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "minutes": 16,
+  "job": "请设计一只蝴蝶。\n\n请将作品保存为可在浏览器中独立打开的 index.html，所有运行所需资源保存在本地，保留可编辑的源文件。作品需要能够在电脑和手机上观看。完成后简要说明交付文件。",
+  "common": "仅使用提供的虚拟文件和预览工具完成任务。通过 lab_file 写入文件，lab_preview 在临时浏览器中打开虚拟目录。",
+  "jobSha256": "5f3f9d93f43ff5d449c492b91a0264ce53b8dafb245d7fee07070914081bd66e",
+  "commonSha256": "e3307c88ddc9c6365e660700274b2bafe6cdbd3ef4c607588d43581489a441be",
+  "inputs": {},
+  "extra": "\n请使用 inputs/math-design/SKILL.md 完成。",
+  "commit": "2576e630e5918fbac39e70643852a9517db9d6bf",
+  "tree": "7f1d53da76bd3685629fb402c5eb56fa46f489a8",
+  "skill": {
+    "inputs/math-design/LICENSE": "248bf6dbdc751cc012db398bd36009c62f938406110d321e5a18464c42d93111",
+    "inputs/math-design/SKILL.md": "4286a2259c67e1757c2fe0e5803d0dcc12babe4766bf481b31b0b2d4c7b5059a",
+    "inputs/math-design/agents/openai.yaml": "c6cee751b3cd912b584b0a902eb1e9a08e4484d4de7e2ac02241a0b2f170ddfc",
+    "inputs/math-design/examples/failure-cases.md": "7dac0359ad80cfdb558b32f533432724fe94e0c4ab770a261a106cd3897e67a0",
+    "inputs/math-design/examples/illustration.md": "474f23d826b609459ddf0d276d395652afb8fe1dbb0e7042966ba11043927890",
+    "inputs/math-design/examples/intent.md": "d6dd97ef9576aeeb292bd0f49aed2e295b3c10d90833ba16876374dad21fdadc",
+    "inputs/math-design/examples/interaction.md": "8a62f46f3657b7ededc5c41dc90877b863f908452cdfb8e0c9579d7bdbbe4288",
+    "inputs/math-design/examples/layout.md": "93f6c62c209a569ef9ea7e876812f23d7de191e9a6d1b31333a8f8622f592f85",
+    "inputs/math-design/references/construction.md": "0054e4ca1a1298901ed6a55756ab0996a8a85122d7b583e0c2096bf973d315cf",
+    "inputs/math-design/references/coordinates.md": "9fdc3ec9e0841d0eb451794ad4f21e1768b92166bbc22b0ba7c5047a00f13fe9",
+    "inputs/math-design/references/curves.md": "4d4e981e7ab2b4492b4f970e12add4c4bd4cd47c832c965f48958e822cbf5c5a",
+    "inputs/math-design/references/dynamics.md": "fe4eae51f7b10a5050f01ab14599ca0bd8ef95881727714919598ae2132f8ba8",
+    "inputs/math-design/references/expression.md": "9661f2788912b118050160738049a4ec7a88e21f61a688ca9ee5e7c1bf0bc328",
+    "inputs/math-design/references/fields.md": "7ad41455a7052875230e79234534ca0c7c51fed4369fca61aebe678a90bcdf28",
+    "inputs/math-design/references/graph.md": "364618ac18c08a5fb1ea0e37d104d803af2e97dbdb5d174a5a8977b5e5c9ef48",
+    "inputs/math-design/references/index.md": "34fac1a884b3f62c821d92c9272396bdd6cd0fddc6c2787c6d1d0fdc13904c37",
+    "inputs/math-design/references/layout.md": "edee159a039ee140f37828bd450d4394e08ad204d6fcf0a614d7a40bda2d3c25",
+    "inputs/math-design/references/recursion.md": "51711be822a38cd54bb68b75e562b556c2e4fffa9ec33c11f99989f2ccd27817",
+    "inputs/math-design/references/space.md": "1f17d04cc1d45173cd0957fdcff337464d262da32ab1755be45b8ad967565daa",
+    "inputs/math-design/references/symmetry.md": "0734b5594469946cb248a57573546bcd99e598e14983f3b66bb22c4822e8c384",
+    "inputs/math-design/references/verification.md": "9001137f7395cdb2b5e3a7ad27cfe1d906394f65661ef662b62349378f1ae844",
+    "inputs/math-design/scripts/expression.cjs": "6aff25fc12c5a5d29c04971b4ed4852225665d2ecd5575e5ad71193f3da7d7dd",
+    "inputs/math-design/scripts/geometry.cjs": "2e991961900407b4714d84730c3b88ee3487d33492069879a6217000d2ffe494",
+    "inputs/math-design/scripts/plot.cjs": "7851ba57a7ccaf9f15cec936111b588e2b652c0a43fb9087ddb8a46a2d98d010"
+  },
+  "features": {
+    "apps": false,
+    "plugins": false,
+    "hooks": false,
+    "shell_tool": false,
+    "unified_exec": false,
+    "view_image": false,
+    "multi_agent": false,
+    "memories": false,
+    "image_generation": false,
+    "in_app_browser": false,
+    "skill_mcp_dependency_install": false,
+    "skip_host_skill_discovery": true
+  },
+  "dynamicTools": [
+    {
+      "name": "lab_file",
+      "description": "Virtual files only. action: list, read, write (replace file), append, replace (replace unique exact old string with content). UTF-8. inputs/ is read only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "old": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lab_preview",
+      "description": "Open virtual HTML or SVG in a fresh browser. Optional script runs in the page before capture. Return screenshot and optional script result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "script": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "width",
+          "height"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "cli": "codex-cli 0.178.0-alpha.5",
+  "os": [
+    "win32",
+    "10.0.26300",
+    "x64"
+  ],
+  "node": "v20.19.4",
+  "runner": {
+    "session": "902087fa6030fd13cd6ecb751188aedf1207bc7507138e8311e246445d4a1f91",
+    "experiment": "8a4768fce2bb50913c00f4fe1f7b2965d68935dbb647b41e7f44aa4de76e6ffd"
+  },
+  "rules": {
+    "retries": 0,
+    "selection": "all",
+    "review": [
+      "brief",
+      "draft",
+      "construction",
+      "check",
+      "delivery"
+    ],
+    "tolerance": "1 CSS px or 1% movement, whichever larger",
+    "intervention": "Predict on sealed files before applying one change. Measure rendered movement, preserved landmarks and restoration. No invented dependencies."
+  }
+}
