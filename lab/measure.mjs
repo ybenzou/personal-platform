@@ -10,6 +10,7 @@ const root='archive/md-001',target='projects/math-design/experiments/MD-001';
 const browser=await chromium.launch();
 try{
 for(const group of ['control','experimental']){
+ if(capture)assert(!fs.existsSync(target+'/measurements/'+group+'/report.json'),'record in a fresh directory');
  const p=read(target+'/'+group+'.json'),out=target+'/measurements/'+group;
  const raw=fs.readFileSync(root+'/'+group+'/original/index.html','utf8');
  const spec=p.probe;
