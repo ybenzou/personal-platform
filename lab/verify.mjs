@@ -2,13 +2,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {verify,read,walk} from './archive.mjs';
 import {hash} from './session.mjs';
-if(!process.argv.includes('--pair'))verify('archive/interrupted');
 const roots=process.argv.includes('--pair')?['archive/md-001']:['archive/md-001','archive/site-001'];
 for(const dir of roots){
  verify(dir);
  const p=read(dir+'/protocol.json');
+ for(const [file,h] of Object.entries(p.skill))assert.equal(hash(fs.readFileSync('vendor/'+file.slice(7))),h,file);
  for(const [file,expected] of Object.entries(p.runner))assert.equal(hash(fs.readFileSync('lab/'+file+'.mjs')),expected);
  assert.equal(p.jobSha256,hash(p.job));assert.equal(p.commonSha256,hash(p.common));
+ if(p.id==='SITE-001'){
+  const m=read(dir+'/host/manifest.json');
+  for(const key of ['public/cover.js','public/mark.svg'])assert.equal(hash(fs.readFileSync('site/'+key)),m.outputs[key]);
+  assert.equal(hash(fs.readFileSync(dir+'/host/original/public/cover.js')),m.outputs['public/cover.js']);
+  continue;
+ }
  for(const group of p.order){
   const root=dir+'/'+group,m=read(root+'/manifest.json');
   assert.equal(m.jobSha256,p.jobSha256);

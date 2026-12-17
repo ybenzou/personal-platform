@@ -20,5 +20,8 @@
     "verify:pair": "node lab/verify.mjs --pair",
     "live": "node lab/live.mjs"
   },
-  "private": true
+  "private": true,
+  "dependencies": {
+    "animejs": "3.2.2"
+  }
 }

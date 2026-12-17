@@ -21,8 +21,9 @@ try{
   assert.equal(r.status(),200,key);
  }
  console.log('Live',await page.title(),(await page.locator('body').innerText()).slice(0,180));
- await page.goto(base+'#blind');await page.reload({waitUntil:'networkidle'});
+ await page.goto(base+'#project/math-design');await page.reload({waitUntil:'networkidle'});
  await page.waitForSelector('iframe',{timeout:10000});
+ await page.frameLocator('iframe').locator('#screen').waitFor();
  assert.deepEqual(errors,[]);
  const old=await page.request.get('https://ybenzou.github.io/levels/');
  console.log('Previous site HTTP',old.status());

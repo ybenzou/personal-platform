@@ -37,8 +37,7 @@ export async function testLib(){
  ]);
  const res=await preview(browser,files,{path:'index.html',width:600,height:400,script:`(async()=>{
 const run={source:'inputs/mock.html'},f=document.querySelector('iframe');
-const a=Lab.blind('MD-001'),v=a.choose('tie');
-const answer=[(await Lab.catalog()).length,a.prior,Lab.blind('MD-001').prior,v===a.choose('B'),a.order[0]!==a.order[1],Lab.last('MD-001').choice];
+const answer=[(await Lab.catalog()).length];
 await Lab.render(f,run);
 answer.push(f.getAttribute('sandbox'),f.srcdoc.includes('123'));
 answer.push(Lab.point([[0,0],[1,2],[2,2],[3,0]],.5).join(',')==='1.5,1.5');
@@ -48,7 +47,7 @@ return answer;
  // Playwright's block-service-workers init script itself touches navigator
  // inside an opaque-origin frame. Do not suppress application errors.
  assert.deepEqual(res.errors.filter(s=>!s.startsWith("Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed")),[]);
- assert.deepEqual(res.result,[120,false,true,true,true,'tie','allow-scripts',true,true,true]);
+ assert.deepEqual(res.result,[120,'allow-scripts',true,true,true]);
  }finally{await browser.close()}
  for(const engine of [chromium,firefox,webkit]){
   const browser=await engine.launch();

@@ -1,5 +1,6 @@
 * text=auto eol=lf
 archive/** -text
+vendor/** -text
 projects/**/runs/** -text
 *.png binary
 *.zip binary

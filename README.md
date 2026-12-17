@@ -1,40 +1,33 @@
-# ybenzou · 个人作品与实验
+# ybenzou · Projects
 
-[访问站点](https://ybenzou.github.io/personal-platform/) · [直接盲看](https://ybenzou.github.io/personal-platform/#blind) · [MathDesign 1.0.0](https://github.com/ybenzou/math-design/tree/v1.0.0)
+[Portfolio](https://ybenzou.github.io/personal-platform/) · [Butterfly](https://ybenzou.github.io/personal-platform/#project/math-design) · [Geometric plan](https://ybenzou.github.io/personal-platform/#experiment/MD-001/process/experimental/geometry) · [MathDesign 1.0.0](https://github.com/ybenzou/math-design/tree/v1.0.0)
 
-**MD-001 研究 AI 如何把构思变成一幅画。** 在决定颜色和质感等细节之前，有没有建立可计算的坐标与曲线底图？有没有依据这份底图推导空间关系，再让同一组几何数据驱动画面？
+## Did the geometry come before the drawing?
 
-如果尚未盲选，建议先从上面的盲看链接进入。以下内容公开两组身份。
+MD-001 asks whether an AI artist establishes a mathematical plan, reasons about its geometry and uses it to render the artwork. Two fresh sessions received the same Chinese request, “Design a butterfly,” and the same offline delivery requirements. One session also received MathDesign 1.0.0 and a short instruction to use it. Each produced one drawing. Both originals are included.
 
-## MD-001 的发现
-
-两组收到同一句「请设计一只蝴蝶。」和相同的本地交付约定，各生成一次，没有挑图。两组都采用 Canvas、分段曲线、镜像和裁切。在这个任务里，**是否画出曲线无法单独区分有无 Skill。**
-
-| 可核对的问题 | Control · 潮汐 | Experimental · 碧潮 |
+| Evidence | Without Skill · Tide | With MathDesign · Jade Tide |
 | --- | --- | --- |
-| 创作期最早存下什么 | 114.589 秒，HTML 已有轮廓、填色和裁切 | 48.492 秒，独立 SVG 草稿。207.007 秒才出现 HTML |
-| 坐标系 | 1140 × 800，原点在 (570,382)，纵轴向下 | 1100 × 796，最终原点在 (550,350)，纵轴向上 |
-| 程序怎样使用曲线 | 前后翅从初稿沿用到成品，参与绘制、裁切及描边 | 两翼的初稿和最终坐标有差异，成品路径直接参与绘制、裁切及描边 |
-| 是否有局部几何推导 | 触角以二次曲线绘制。末端金色椭圆的位置和角度独立指定 | 触角的三次曲线同时给出末端位置和方向，末端装饰读取切线方向 |
-| 细绘前是否完成了整幅底图及分析 | 没有足够记录 | 有先行草图和局部推导，缺少串起完整流程的证据 |
+| First saved file | At 114.589 s the first HTML already included outlines, fills and clipping. | At 48.492 s an SVG sketch was saved. The first HTML followed at 207.007 s. |
+| Coordinate system | 1140 × 800, origin (570,382), y increases downward | 1100 × 796, final origin (550,350), y increases upward |
+| Wing geometry | Both early outlines match the final paths. | The draft and final paths differ. A shared first segment endpoint survives the revisions. |
+| Antenna | A quadratic curve with a separately specified gold oval at −31°. | A cubic curve whose tangent determines the orientation of the tip. |
 
-[对照原作](archive/md-001/control/original/index.html) · [实验组原始草稿](archive/md-001/experimental/original/sketch.svg) · [实验组原作](archive/md-001/experimental/original/index.html) · [可重算的观测值](projects/math-design/experiments/MD-001/geometry.json) · [五步审计](projects/math-design/experiments/MD-001/audit.json)
+**Both drawings use mathematical paths. The complete plan-first workflow is only partially documented.** The SVG sketch came first in the MathDesign run. We have no record establishing a full structural analysis before the first render. A single pair cannot establish general superiority or explain what the model thought.
 
-### 一个可以核算的细节
+[Control source](archive/md-001/control/original/index.html) · [Experimental sketch](archive/md-001/experimental/original/sketch.svg) · [Experimental source](archive/md-001/experimental/original/index.html) · [Geometry data](projects/math-design/experiments/MD-001/geometry.json) · [Detailed audit in the original working language](projects/math-design/experiments/MD-001/AUDIT.md)
 
-实验组右触角由四点 (6,56)、(27,119)、(85,224)、(150,236) 定义。三次贝塞尔曲线末端的导数等于最后两点之差的三倍，即 (195,36)。代码用 `atan2(12,65)` 旋转末端装饰。重新执行原作时，测量器在该装饰的实际画布变换矩阵中检出了相应方向。此结果支持一项具体的局部推导。该段代码在后续细绘时出现，不能用来证明初次渲染前已完成全图推导。
+### What the animation shows
 
-网站上的数学底图由封存后的源码提取。复测程序记录浏览器执行的 Path2D 绘图调用，按路径数据和左右变换匹配。记录中的次数是一次桌面重放的调用次数，不衡量质量。草稿保留原始出处，晚于交付生成的分析图不算作创作期记录。
+The [presentation layer](site/public/capture.js) runs a temporary copy of each original in a sandboxed frame. It samples real Canvas buffers after drawing calls. Jade Tide draws both hindwings, both forewings, the body and the scale texture. Tide draws one side at a time and then adds the body and surface texture. [The replay](site/public/replay.js) uses anime.js for a 20-second loop. Camera movement, coordinates, curve tracing and transitions are explanatory additions. The last hold exposes the original rendering. Reduced motion uses this still frame.
 
-### 1.0 的局限
+The diagram is extracted from the finished paths. Its playback order is an illustration of program execution, not a recording of the model’s decisions. The original process records and source downloads preserve their original language and hashes. The site presents the prompt in translation.
 
-实验组没有交付一份能直接串起「草稿 → 可执行底图 → 结构判断 → 绘制」的完整过程记录。草稿很早就带有颜色，部分控制点后来发生变化，未见绘制程序读取独立 SVG。现有证据只能部分支持该流程。缺少记录也无法证明某个思考步骤从未发生。详细证据和后续验证建议见 [审计说明](projects/math-design/experiments/MD-001/AUDIT.md)。
+The right antenna provides a specific check. Its last two cubic control points are (85,224) and (150,236). The endpoint derivative is (195,36). The drawing computes atan2(12,65) and rotates the tip by about 10.46°. A replay observes that orientation in the actual Canvas transform. The antenna function appears after the first HTML, so this local derivation cannot establish that the entire drawing was planned in advance.
 
-最初的协议还做了眼斑位移和复位测试。两组均通过。这只说明局部程序关系成立。仓库保留当时的预测、截图和测量，网站主要结论采用上面的过程审计。对数学底图的重点分析在原作封存后确定，属于探索性分析，未作为事前登记的主要终点。没有审美排名，也不能从一个样本推断普遍效果。
+### Reproduction
 
-## 复现
-
-使用 Node.js 20.19 以上版本和 npm。在仓库根目录或解压后的归档根目录运行。
+Use Node.js 20.19 or newer. From the repository or an extracted study archive, run the following.
 
 ```sh
 npm ci
@@ -43,9 +36,9 @@ npm run verify:pair
 npm run measure
 ```
 
-`verify:pair` 复核原件、过程快照、协议、运行器、共同输入和 Skill 实际读取记录。`measure` 在离线 Chromium 中重算曲线及变换，核对封存报告，不会改写文件。原作可直接打开。`npm run check:secondary` 复测附属位移实验。原记录使用 Windows 和 Chromium 145.0.7632.6，不同平台的像素读数可能波动。
+The offline measurement replays both drawings, observes browser fill, clip and stroke calls, and verifies their transforms against the saved geometry. The original files can also be opened directly. The historical eyespot displacement check is available through `npm run check:secondary`. Both works passed that check. It tests a local dependency and provides no proof of a plan-first workflow. The main geometry analysis was specified after the works were sealed. It is exploratory.
 
-完整仓库或 SITE-001 压缩包还支持以下命令。
+For the complete site repository or SITE-001 bundle, also run the following.
 
 ```sh
 npx playwright install firefox webkit
@@ -54,25 +47,16 @@ npm test
 npm start
 ```
 
-本地入口为 http://127.0.0.1:4173/personal-platform/ 。`npm run build` 输出静态 dist 目录，包含原作、带哈希的证据、MD-001 和 SITE-001 复现包。用 HTTPS 或本地 HTTP 服务打开平台。盲选票据保存在当前浏览器，允许自行导出，未建立回传服务。
+Open http://127.0.0.1:4173/personal-platform/ locally. The build emits a static site in `dist`. The main branch publishes it with GitHub Pages. The project index reads each project's project.json. Empty experiment lists are supported. New kinds of studies should supply their own data adapters and measurement code.
 
-### 重新生成
+### Generation conditions
 
-[冻结协议](archive/md-001/protocol.json) 记录共同输入和技术环境。生成与复测分开，常规构建和测试均不调用模型。若要自行发起一次新的付费或计额度生成，需要可用的同型号 Codex CLI 登录、该模型权限、匹配的 app-server 协议、Playwright Chromium 与相同磁盘上可用的本机用户配置。先将 `MD_REPO` 指向包含公开提交的 math-design Git 仓库，默认位置是上级目录的 math-design/public。
+The [protocol](archive/md-001/protocol.json) identifies the exact common input, model, budget, skill tree and tool definitions. Both runs used isolated profiles, empty enabled skill lists and restricted virtual file and preview tools. The experimental session could additionally read the full released MathDesign directory. No other design skills or external art assets were provided. Model training knowledge cannot be removed. Recorded usage includes cached and repeated inputs.
 
-```sh
-npm run check
-node lab/experiment.mjs pair replication-01
-```
+Normal builds and checks use no model calls. For a new generation, use a compatible signed-in Codex CLI with the same model available and set MD_REPO to a Git checkout containing the pinned MathDesign commit. The runner uses a temporary local hard link to CLI authentication in a disposable profile and removes it on exit. The virtual workspace never includes that file. Run `npm run check` to verify isolation before starting `node lab/experiment.mjs pair replication-01`. These two commands use model quota. A fresh run needs an unused name. The provider may change and generated output will vary.
 
-新结果写入独立的 .private 子目录，使用未占用的名称。检查隔离工具报告通过后再生成。若需逐字重放主站输入，复制 archive/site-001/inputs/ 的所有文件到以 inputs/ 为键前缀的 UTF-8 字典 .private/site-inputs.json，然后运行 `node lab/experiment.mjs host replication-site`。只有相同条件可以复建，模型输出和服务端快照不保证相同。生成运行器需要已登录的 CLI，会在本机临时配置目录建立该登录文件的临时硬链接，结束后清理。凭据不进入虚拟目录和公开归档。
+### Site provenance
 
-每次会话使用独立工作根和临时配置，清空可发现的系统 Skill，关闭 shell、应用、插件、图像生成、搜索和记忆。文件操作仅作用于本组内存字典，浏览器预览由隔离上下文提供，网络请求只匹配虚拟资源。记录的是可见消息、工具输入输出、时间、文件版本和截图。没有访问模型内部思维或完整预训练数据。Token 总量包含重复上下文和缓存，不能直接换算为费用。
+An early site draft stopped when the research question changed. A fresh MathDesign session created the site design and cover using the real study data. The published version incorporates later English localization, presentation changes and the cinematic replay. The site archive contains release source, a translated sketch, the original cover renderer, version hashes and a tool-event index. The complete unedited host session is retained locally. The butterfly archives preserve the original drawing sessions separately. A single website cannot measure the incremental effect of MathDesign on websites.
 
-### 主站与扩展
-
-主站是使用真实项目资料的 AI + MathDesign 实例，没有同条件的主站对照。第一版主站任务在研究问题修正时中止，只留下草稿，见 archive/interrupted。正式任务使用更新后的功能约定和数据，站点视觉由新的隔离会话决定。编排、数据接口、校验与部署由独立基础设施承担。两次建站尝试均未反馈至蝴蝶生成会话。
-
-每个项目在 projects 下提供同名目录和 project.json。数据接口由 src/runtime.ts 定义。目录索引检查稳定 ID、项目资料和实验 ID；没有实验时可使用空数组。不同研究问题应提供自己的数据适配器与测量脚本。生产构建排除测试数据。GitHub Pages 由 main 的发布流程部署，旧仓库历史独立保留。
-
-MathDesign 1.0.0 的原始说明在工具记录中按原文留存。附 [MathDesign License 与版权声明](lab/MathDesign-LICENSE.txt)。公开归档免费提供。未修改发布版 Skill。
+The [animation reference collection](https://github.com/syydaniel/awesome-code-animation) led to [anime.js](https://github.com/juliangarnier/anime). Its license is distributed with the site. The unmodified MathDesign release is distributed free with its [original license](vendor/math-design/LICENSE).

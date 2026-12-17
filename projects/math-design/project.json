@@ -2,7 +2,7 @@
   "id":"math-design",
   "name":"MathDesign",
   "category":"Design",
-  "summary":"用于设计、重绘和修改的 AI Skill。通过共享几何关系，让相关细节在尺寸、内容或状态变化时保持协调。",
+  "summary":"An AI skill for designing with mathematics. Build a geometric plan, reason about the shapes, then render the artwork.",
   "version":"1.0.0",
   "github":"https://github.com/ybenzou/math-design",
   "experiments":["MD-001"]

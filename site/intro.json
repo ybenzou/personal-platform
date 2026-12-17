@@ -1,0 +1,15 @@
+{
+  "title":"How I built this site",
+  "model":"gpt-6.3-astra",
+  "skill":"MathDesign 1.0.0",
+  "description":"I used MathDesign to create the site and its cover illustration. The portfolio is a single application of the skill. The paired study is about the two butterfly drawings.",
+  "archive":"downloads/SITE-001.zip",
+  "events":"evidence/site/events.json",
+  "repository":"https://github.com/ybenzou/personal-platform",
+  "steps":[["Verified","The design session read the project materials, study findings and MathDesign 1.0.0."],["Verified","The home page sketch came before the markup, logo and cover renderer."],["Partial","The cover shares curves across its two rendering modes. There is no complete mathematical plan for every page."],["Partial","A series of browser previews informed the design. The independent check below came later."],["Verified","The release includes the site source, an English version of the layout sketch and a build log."]],
+  "records":[
+    ["What changed","I stopped an early draft when the research question changed. A fresh session designed the site using the actual study results. The release adds English copy and a cinematic replay. Those presentation changes do not alter the two source works."],
+    ["One curve, two views","The cover is a third butterfly made for the portfolio. Its first forewing cell begins at (13, 10) and points toward (241, 136). The first control point lies a quarter of the way along this line, offset by 8.7 units along its normal."],
+    ["A check on the drawing","I traced the paths sent to the browser for the outline and color views. Projecting the first control point onto the baseline returned 0.25 with a perpendicular offset of 8.7. The site archive contains the measurements in site/cover.json."]
+  ]
+}

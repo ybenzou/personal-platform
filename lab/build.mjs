@@ -12,17 +12,19 @@ function exportOriginal(folder,target){
   if(file==='index.html'||file.startsWith('public/'))cp(folder+'/'+file,target+'/'+file);
  }
 }
-const inputs=materialize(),site=read('site/report.json');
-const originalInputs=read(host+'/protocol.json').inputs;
-for(const [p,h] of Object.entries(originalInputs))assert.equal(hash(fs.readFileSync(host+'/inputs/'+p.slice(7))),h,p);
+const inputs=materialize();
 fs.rmSync(dist,{recursive:true,force:true});fs.mkdirSync(dist);
 for(const [file,value] of Object.entries(inputs))write(dist+'/'+file,value);
-json(dist+'/inputs/site.json',{...siteBase,...site});
-exportOriginal(host+'/host/original',dist);
+json(dist+'/inputs/site.json',siteBase);
+exportOriginal('site',dist);
+cp('node_modules/animejs/lib/anime.min.js',dist+'/public/anime.min.js');
+cp('node_modules/animejs/LICENSE.md',dist+'/public/anime-LICENSE.md');
+cp('vendor/math-design',dist+'/inputs/math-design');
 write(dist+'/.nojekyll','');
 cp(md+'/protocol.json',dist+'/evidence/protocol.json');
 cp('lab/MathDesign-LICENSE.txt',dist+'/evidence/MathDesign-LICENSE.txt');
-cp(project+'/geometry.json',dist+'/evidence/geometry.json');
+const runs=JSON.parse(inputs['inputs/experiments/MD-001/results.json']).runs;
+json(dist+'/evidence/geometry.json',Object.fromEntries(Object.entries(runs).map(([key,run])=>[key,run.geometry])));
 for(const group of ['control','experimental','site']){
  const folder=group==='site'?host+'/host':md+'/'+group;
  const prefix=dist+'/evidence/'+group;
@@ -43,11 +45,11 @@ const makeArchive=(id,source,context)=>{
  fs.rmSync(dest,{recursive:true,force:true});
  cp(source,dest+'/'+source);
  cp(context,dest+'/'+context);
- for(const f of ['README.md','package.json','package-lock.json','tsconfig.json','src','lab'])cp(f,dest+'/'+f);
+ for(const f of ['README.md','package.json','package-lock.json','tsconfig.json','src','lab','vendor'])cp(f,dest+'/'+f);
  if(id==='SITE-001'){
   cp('projects',dest+'/projects');
   cp(md,dest+'/'+md);
-  cp('archive/interrupted',dest+'/archive/interrupted');
+
  }
  seal(dest);
  bundle(dest,dist+'/downloads/'+id+'.zip');

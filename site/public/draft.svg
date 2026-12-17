@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" font-family="Arial,sans-serif" fill="#152623">
+<rect width="1440" height="960" fill="#f7f9f7"/><path stroke="#dce2df" d="M0 78H1440"/>
+<path fill="#008273" d="M130 24l16 9 15-9v15l-15 17-16-17z"/><text x="172" y="48" font-weight="bold" font-size="26">ybenzou</text>
+<text x="920" y="48" font-size="17">Projects   Studies   About   GitHub ↗</text>
+<text x="130" y="178" font-weight="bold" font-size="46">Projects</text>
+<text x="130" y="222" fill="#62756f" font-size="18">A collection of my work and how I made it.</text>
+<g fill="white" stroke="#cedbd6"><rect x="880" y="178" width="282" height="48" rx="10"/><rect x="1176" y="178" width="134" height="48" rx="10"/><rect x="130" y="268" width="1180" height="446" rx="22"/></g>
+<text x="910" y="209">Search projects      All categories</text>
+<text x="190" y="365" fill="#00786b" font-size="17">◇ Design · AI Skill</text>
+<text x="188" y="444" font-size="64" font-weight="bold">MathDesign</text>
+<text x="190" y="499" font-size="20">Design with coordinates and curves.</text>
+<text x="190" y="532" font-size="20">From a geometric plan to the final artwork.</text>
+<rect x="190" y="588" width="152" height="52" rx="10" fill="#00786b"/><text x="218" y="621" fill="white">View project →</text>
+
+<g transform="translate(954 460) rotate(-10)">
+<path id="wing" fill="#103e3e" d="M0 0Q96-141 267-127 Q239-19 146 36Q186 119 111 139L109 191L84 145Q0 139 0 0"/>
+<path fill="#20c3aa" d="M8 0Q100-121 208-105L132 13L12 22L125 56L78 120L18 59Z"/>
+<use href="#wing" transform="scale(-1 1)" style="opacity:.12"/>
+<path stroke="#008273" fill="none" d="M0 0Q-96-141-267-127 Q-239-19-146 36Q-186 119-111 139L-109 191L-84 145Q0 139 0 0L-225-88M0 0L-146 36M0 0L-123 100M0 0L-58-140M0 0L61-140"/>
+</g><text x="130" y="800" font-size="28" font-weight="bold">Latest work</text><rect x="130" y="830" width="1180" height="110" fill="white" rx="14"/><text x="180" y="888" font-size="20">MD-001   Butterfly    How did the geometry become a drawing?</text>
+</svg>
