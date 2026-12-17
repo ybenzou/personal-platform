@@ -125,7 +125,6 @@ function experience(p,r,standalone){
     <details id="record"><summary>Process &amp; source</summary>
       <p>${esc(r.method)} ${esc(r.scope)}</p>
       <p>Each image is a browser preview saved during the session. The timing and transitions are for presentation. The list below follows the original save order.</p>
-      <p>MathDesign 1.0 describes five steps. Each artist received one task in a fresh session. The runner did not require a separate submission for each step. The five saved versions in the MathDesign run do not correspond to the five instructions.</p>
       <div class="editions"></div>
       <p>The source files preserve the original Chinese prompt and session logs. The separate analysis in the archive was made after both sessions ended.</p>
       <p class="credits">${esc(r.model)} · ${esc(r.skill)} · ${esc(r.effort)} reasoning</p>
